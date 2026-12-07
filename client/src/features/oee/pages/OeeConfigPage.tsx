@@ -32,7 +32,6 @@ interface OeeConfig {
   goodCountNodeKey: string;
   rejectCountNodeKey: string;
   manualEntryEnabled: boolean;
-  plannedProductionHoursPerDay: number;
 }
 
 interface Machine {
@@ -45,7 +44,6 @@ interface ManualEntryValues {
   productionCount: number | '';
   goodCount: number | '';
   rejectCount: number | '';
-  plannedDowntimeMinutes: number | '';
   notes: string;
 }
 
@@ -60,7 +58,6 @@ const defaultConfig: OeeConfig = {
   goodCountNodeKey: '',
   rejectCountNodeKey: '',
   manualEntryEnabled: false,
-  plannedProductionHoursPerDay: 24,
 };
 
 const defaultManualEntry: ManualEntryValues = {
@@ -68,7 +65,6 @@ const defaultManualEntry: ManualEntryValues = {
   productionCount: '',
   goodCount: '',
   rejectCount: '',
-  plannedDowntimeMinutes: '',
   notes: '',
 };
 
@@ -380,21 +376,6 @@ const OeeConfigPage: React.FC = () => {
                 fullWidth
                 placeholder="e.g., ns=2;s=RejectCount"
               />
-              <TextField
-                label="Planned Production Hours Per Day"
-                type="number"
-                value={configValues.plannedProductionHoursPerDay}
-                onChange={(e) =>
-                  setConfigValues((prev) => ({
-                    ...prev,
-                    plannedProductionHoursPerDay: Number(e.target.value),
-                  }))
-                }
-                fullWidth
-                slotProps={{
-                  htmlInput: { min: 1, max: 24 },
-                }}
-              />
               <FormControlLabel
                 control={
                   <Switch
@@ -479,18 +460,6 @@ const OeeConfigPage: React.FC = () => {
                     setManualEntry((prev) => ({
                       ...prev,
                       rejectCount: e.target.value === '' ? '' : Number(e.target.value),
-                    }))
-                  }
-                  fullWidth
-                />
-                <TextField
-                  label="Planned Downtime (minutes)"
-                  type="number"
-                  value={manualEntry.plannedDowntimeMinutes}
-                  onChange={(e) =>
-                    setManualEntry((prev) => ({
-                      ...prev,
-                      plannedDowntimeMinutes: e.target.value === '' ? '' : Number(e.target.value),
                     }))
                   }
                   fullWidth

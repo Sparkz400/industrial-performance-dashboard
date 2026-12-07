@@ -10,7 +10,6 @@ import multiMachineManager from "../opc-ua/services/multiMachineManager.js";
 import dbClient from "../database/dbConnection.js";
 import { rateLimiter } from "../middleware/security.js";
 import config from "../config/config.js";
-import logger from "../utils/logger.js";
 import type { DependencyCheck } from "@performance-dashboard/shared";
 
 const router = express.Router();

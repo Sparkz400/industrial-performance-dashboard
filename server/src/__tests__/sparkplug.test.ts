@@ -156,6 +156,13 @@ describe("Sparkplug B payload decoding", () => {
     expect(metricValue(decoded.metrics[0].value!, 3)).toBe(-1);
   });
 
+  it("refuses timestamps a Date cannot hold instead of crashing later", () => {
+    const at = (timestamp: number) =>
+      decodeSparkplugPayload(payload({ timestamp, seq: 0, metrics: [] }));
+    expect(at(8.64e15).timestamp).toBe(8.64e15);
+    expect(() => at(8.7e15)).toThrow(/out of range/);
+  });
+
   it("reads negative Int8 and Int16 in the 3.0 and the older narrow form", () => {
     expect(metricValue({ kind: "int", raw: -5 >>> 0 }, 1)).toBe(-5);
     expect(metricValue({ kind: "int", raw: 251 }, 1)).toBe(-5);
@@ -178,6 +185,8 @@ describe("Sparkplug B payload decoding", () => {
       metricValue({ kind: "long", raw: 2n ** 53n + 1n }, 8),
     ).toBeUndefined();
     expect(metricValue({ kind: "long", raw: 2n ** 63n }, 4)).toBeUndefined();
+    expect(metricValue({ kind: "long", raw: 4000000000n }, 7)).toBe(4000000000);
+    expect(metricValue({ kind: "long", raw: 2n ** 32n }, 7)).toBeUndefined();
   });
 
   it("reads float, double, boolean and null metrics", () => {

@@ -1,11 +1,7 @@
 import { eq, and, desc, gte, lte, sql, isNull } from "drizzle-orm";
 import db, { getReadDb } from "../database/db.js";
 import { machineScope } from "../services/accessScope.js";
-import {
-  alertRules,
-  alertHistory,
-  type AlertHistoryRow,
-} from "../database/schema.js";
+import { alertRules, alertHistory } from "../database/schema.js";
 
 export const alarmRepository = {
   // Rule CRUD lives in alertRepository (/alerts/rules); this keeps the evaluator's read.

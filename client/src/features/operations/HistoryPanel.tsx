@@ -1,6 +1,6 @@
 import { useLanguage } from '@/i18n';
 import HistoryCorrectionsPanel from './HistoryCorrectionsPanel';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   Alert,
   Button,

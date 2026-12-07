@@ -1,4 +1,3 @@
-import React from 'react';
 import { Alert, Box, CircularProgress } from '@mui/material';
 import { useParams } from 'react-router-dom';
 import { useTwinInstance } from '../hooks/useDigitalTwinQueries';

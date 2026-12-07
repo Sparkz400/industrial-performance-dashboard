@@ -57,3 +57,52 @@ it("preserves alarms through failed writes, reopen and uncertain PostgreSQL ackn
     rmSync(directory, { recursive: true, force: true });
   }
 });
+
+it("quarantines a transition PostgreSQL refuses so later ones are stored", async () => {
+  const directory = mkdtempSync(join(tmpdir(), "pd-alarm-spool-"));
+  const spool = new PlcAlarmSpool(join(directory, "alarms.sqlite"), {
+    maxEntries: 10,
+    minFreeBytes: 0,
+  });
+  const alarm = (eventId: string, conditionName: string) => ({
+    machineId: 1,
+    eventId,
+    eventType: "Alarm",
+    conditionName,
+    eventTime: new Date("2026-10-30T00:00:00Z"),
+    severity: 700,
+    refresh: false,
+  });
+  const stored: string[] = [];
+  // Like PostgreSQL: a value longer than varchar(500) is refused with 22001.
+  const store = async (
+    rows: { eventId: string; conditionName?: string | null }[],
+  ) => {
+    if (rows.some((row) => (row.conditionName ?? "").length > 500))
+      throw Object.assign(new Error("value too long"), { code: "22001" });
+    stored.push(...rows.map((row) => row.eventId));
+  };
+  try {
+    spool.enqueue(alarm("before", "Overheat"));
+    spool.enqueue(alarm("refused", "x".repeat(501)));
+    spool.enqueue(alarm("after", "Overheat"));
+    await spool.flush(store);
+    expect(stored).toEqual(["before", "after"]);
+    expect(spool.count()).toBe(0);
+    expect(spool.quarantined(1)).toBe(1);
+    // A redelivery of the refused event does not queue it again.
+    spool.enqueue(alarm("refused", "x".repeat(501)));
+    expect(spool.count()).toBe(0);
+    // An outage is still retried, never quarantined.
+    spool.enqueue(alarm("outage", "Overheat"));
+    await expect(
+      spool.flush(async () => {
+        throw new Error("connection refused");
+      }),
+    ).rejects.toThrow("refused");
+    expect(spool.count()).toBe(1);
+  } finally {
+    spool.close();
+    rmSync(directory, { recursive: true, force: true });
+  }
+});

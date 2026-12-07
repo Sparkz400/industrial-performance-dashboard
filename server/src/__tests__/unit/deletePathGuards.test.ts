@@ -8,7 +8,10 @@ const pg = vi.hoisted(() => {
     query: vi.fn(async (text: string) => {
       queries.push(text);
       for (const [pattern, answer] of answers)
-        if (pattern.test(text)) return answer;
+        if (pattern.test(text)) {
+          if (answer instanceof Error) throw answer;
+          return answer;
+        }
       return { rows: [], rowCount: 0 };
     }),
     release: vi.fn(),
@@ -16,12 +19,20 @@ const pg = vi.hoisted(() => {
   return { queries, answers, client };
 });
 vi.mock("../../database/dbConnection.js", () => ({
-  default: { pool: { connect: async () => pg.client } },
+  default: {
+    pool: {
+      connect: async () => pg.client,
+      query: (text: string) => pg.client.query(text),
+    },
+  },
 }));
 vi.mock("../../services/auditLogService.js", () => ({
   auditLogService: { recordEvent: vi.fn() },
 }));
-import { applyRetention } from "../../services/historyRetention.js";
+import {
+  applyRetention,
+  runRetentionSchedules,
+} from "../../services/historyRetention.js";
 import { validateCorrection } from "../../services/measurementCorrections.js";
 
 describe("history retention guard", () => {
@@ -62,6 +73,53 @@ describe("history retention guard", () => {
     );
     expect(deletes()).toEqual([]);
     expect(pg.queries).toContain("ROLLBACK");
+  });
+
+  it.each([
+    ["a schedule accepted inside the review hour", { deleted: 0 }, true],
+    ["a removal already under way", { deleted: 5000 }, false],
+  ])("continues %s after the hour", async (_case, change, scheduled) => {
+    pg.answers.set(/FROM retention_previews/, {
+      rows: [
+        {
+          ...preview,
+          ...change,
+          created_at: new Date(Date.now() - 7_200_000).toISOString(),
+        },
+      ],
+    });
+    pg.answers.set(/DELETE FROM opcua_data/, { rows: [{ count: 0 }] });
+    const result = await applyRetention(7, "p1", 10, 1, { scheduled });
+    expect(deletes()).toHaveLength(1);
+    expect(result.completedNow).toBe(true);
+    expect(pg.queries).toContain("COMMIT");
+  });
+
+  it("retries a scheduled removal after a transient error but fails a refused one", async () => {
+    const job = {
+      id: 4,
+      machine_id: 7,
+      preview_id: "p1",
+      confirm_rows: 10,
+      created_by: 1,
+    };
+    // Only the database fails: the review itself is still valid.
+    pg.answers.clear();
+    pg.answers.set(/FROM retention_schedules WHERE status='scheduled'/, {
+      rows: [job],
+    });
+    pg.answers.set(/FROM users/, new Error("statement timeout"));
+    await runRetentionSchedules();
+    const updates = () =>
+      pg.queries.filter((q) => q.startsWith("UPDATE retention_schedules"));
+    expect(updates().at(-1)).not.toMatch(/failed/);
+    pg.answers.clear();
+    pg.answers.set(/FROM retention_schedules WHERE status='scheduled'/, {
+      rows: [job],
+    });
+    pg.answers.set(/FROM users/, { rows: [], rowCount: 0 });
+    await runRetentionSchedules();
+    expect(updates().at(-1)).toMatch(/status='failed'/);
   });
 
   it("refuses a reviewer who lost administrator access", async () => {

@@ -1,7 +1,7 @@
 import ShiftTimeline from './ShiftTimeline';
 import { formatDateTime, formatNumber, formatPercent, translate as t, useLanguage } from '@/i18n';
 /* eslint-disable security/detect-object-injection -- Dynamic keys below come from fixed field/role lists; imported profiles are validated by the API. */
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Alert,
   Box,
@@ -640,9 +640,11 @@ export default function ProductionPage() {
                   label={t('Loss category')}
                   value={reason.category}
                   onChange={(e) =>
+                    // A picked code carries its own category, so a new category drops it.
                     setReason((r) => ({
                       ...r,
                       category: e.target.value as 'planned' | 'unplanned',
+                      codeId: null,
                     }))
                   }
                 >

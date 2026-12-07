@@ -77,16 +77,6 @@ export interface BatchFilters {
   search?: string;
 }
 
-export interface CompareBatchesRequest {
-  batchIds: number[];
-}
-
-export interface BatchComparison {
-  batchId: number;
-  batchNumber: string;
-  data: BatchDataSeries[];
-}
-
 // ── Query Keys ─────────────────────────────────────────────────────────────
 
 const batchKeys = {
@@ -200,16 +190,8 @@ export function useBatchData(id: number) {
     queryKey: batchKeys.data(id),
     queryFn: () => api.get(API_ENDPOINTS.batches.data(id)) as Promise<BatchDataSeries[]>,
     enabled: id > 0,
-  });
-}
-
-/**
- *
- */
-export function useCompareBatches() {
-  return useMutation({
-    mutationFn: (data: CompareBatchesRequest) =>
-      api.post(API_ENDPOINTS.batches.compare, data) as Promise<BatchComparison[]>,
+    // A running batch keeps receiving data; without a refetch its values turn stale.
+    refetchInterval: 5000,
   });
 }
 

@@ -63,6 +63,10 @@ Evidence, `scripts/test-collector-fencing.mjs`, against an owned database:
 
 - The fencing check reads the leases just before the insert, not in the same
   transaction. A lease taken within those milliseconds is not seen by that one batch.
+- A waiting second process serves sign-ins and API requests, but only the collecting
+  process pushes live values and alarm events to browsers, and PLC alarm, MQTT and
+  edge-link changes start or stop sources only there. Route browsers to the collecting
+  process. Alarm rule changes made on either process reach the collector within 5 s.
 - Automatic web failover, database replication and cross-host failover are not built or
   tested.
 - No recovery target has been agreed or measured against. The D06 restore drill on

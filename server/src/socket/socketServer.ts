@@ -232,7 +232,8 @@ export function createSocketServer(
         .finally(() => {
           checking = false;
         });
-    }, 1000);
+      // Same-process revocation disconnects at once; this bounds it across processes.
+    }, 5000);
     socket.use((_packet, next) => {
       void validate()
         .then(() =>

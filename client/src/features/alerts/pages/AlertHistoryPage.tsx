@@ -1,4 +1,4 @@
-import { useT } from '@/i18n';
+import { formatDateTime, useT } from '@/i18n';
 import { useAuthStore } from '@/stores/useAuthStore';
 import React, { useState, useCallback } from 'react';
 import {
@@ -80,11 +80,6 @@ const getStatusColor = (status: string): 'error' | 'warning' | 'success' | 'defa
     default:
       return 'default';
   }
-};
-
-const formatDate = (isoDate: string | null | undefined): string => {
-  if (!isoDate) return '-';
-  return new Date(isoDate).toLocaleString();
 };
 
 const AlertHistoryPage: React.FC = () => {
@@ -281,7 +276,7 @@ const AlertHistoryPage: React.FC = () => {
                 ) : (
                   items.map((item) => (
                     <TableRow key={item.id}>
-                      <TableCell>{formatDate(item.createdAt)}</TableCell>
+                      <TableCell>{item.createdAt ? formatDateTime(item.createdAt) : '-'}</TableCell>
                       <TableCell>{item.ruleName}</TableCell>
                       <TableCell>
                         <Chip

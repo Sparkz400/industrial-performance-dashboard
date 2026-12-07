@@ -25,6 +25,7 @@ import PageSkeleton from '@/shared/components/loading/PageSkeleton';
 import { useQuery } from '@tanstack/react-query';
 import { API_ENDPOINTS } from '@/config/config';
 import protectedFetch from '@/utils/protectedFetch';
+import { formatDateTime } from '@/i18n';
 
 interface ReportHistoryItem {
   id: number;
@@ -67,8 +68,6 @@ const getStatusColor = (status: string): 'warning' | 'success' | 'error' | 'defa
       return 'default';
   }
 };
-
-const formatDate = (isoDate: string): string => new Date(isoDate).toLocaleString();
 
 const formatFileSize = (bytes: number | null): string => {
   if (bytes === null || bytes === undefined) return '-';
@@ -223,7 +222,7 @@ const ReportHistoryPage: React.FC = () => {
                   items.map((item) => (
                     <TableRow key={item.id}>
                       <TableCell>{item.scheduleName}</TableCell>
-                      <TableCell>{formatDate(item.generatedAt)}</TableCell>
+                      <TableCell>{formatDateTime(item.generatedAt)}</TableCell>
                       <TableCell>
                         <Chip
                           label={item.status}
@@ -239,7 +238,7 @@ const ReportHistoryPage: React.FC = () => {
                         >
                           Attempts: {item.attempts}
                           {item.scheduledFor
-                            ? ` · Period ends ${formatDate(item.scheduledFor)}`
+                            ? ` · Period ends ${formatDateTime(item.scheduledFor)}`
                             : ''}
                         </Typography>
                         {item.error && (
@@ -249,7 +248,7 @@ const ReportHistoryPage: React.FC = () => {
                         )}
                         {item.retryAt && (
                           <Typography variant="caption">
-                            Retry: {formatDate(item.retryAt)}
+                            Retry: {formatDateTime(item.retryAt)}
                           </Typography>
                         )}
                       </TableCell>
@@ -270,7 +269,7 @@ const ReportHistoryPage: React.FC = () => {
                         )}
                         {item.emailRetryAt && (
                           <Typography variant="caption">
-                            Retry: {formatDate(item.emailRetryAt)}
+                            Retry: {formatDateTime(item.emailRetryAt)}
                           </Typography>
                         )}
                       </TableCell>

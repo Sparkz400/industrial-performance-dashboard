@@ -49,12 +49,12 @@ const BatchMonitorWidget: React.FC<BatchMonitorWidgetProps> = ({ config = {}, on
   const elapsedTime = useMemo(() => {
     if (!activeBatch?.startedAt) return '-';
     const startMs = new Date(activeBatch.startedAt).getTime();
-    const diffMs = Date.now() - startMs;
+    const diffMs = now - startMs;
     const hours = Math.floor(diffMs / 3600000);
     const minutes = Math.floor((diffMs % 3600000) / 60000);
     const seconds = Math.floor((diffMs % 60000) / 1000);
     return `${hours}h ${minutes}m ${seconds}s`;
-  }, [activeBatch?.startedAt]);
+  }, [activeBatch?.startedAt, now]);
 
   if (!machineId) {
     return (

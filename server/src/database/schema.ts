@@ -820,6 +820,7 @@ export const oeeConfig = pgTable("oee_config", {
   goodCountNodeKey: varchar("good_count_node_key"),
   rejectCountNodeKey: varchar("reject_count_node_key"),
   manualEntryEnabled: boolean("manual_entry_enabled").default(false),
+  // Retired: never part of the calculation; planned time comes from planned-stop states.
   plannedProductionHoursPerDay: real(
     "planned_production_hours_per_day",
   ).default(24),
@@ -838,6 +839,7 @@ export const oeeManualEntries = pgTable(
     productionCount: integer("production_count"),
     goodCount: integer("good_count"),
     rejectCount: integer("reject_count"),
+    // Retired: never part of the calculation; kept so earlier entries are not erased.
     plannedDowntimeMinutes: integer("planned_downtime_minutes").default(0),
     notes: text("notes"),
     createdBy: integer("created_by").references(() => users.id),
@@ -1464,85 +1466,36 @@ export interface ReportSnapshot {
 
 // --- Type exports ---
 
-export type Dashboard = typeof dashboards.$inferSelect;
-export type NewDashboard = typeof dashboards.$inferInsert;
-export type DashboardHistoryEntry = typeof dashboardHistory.$inferSelect;
 export type Machine = typeof machines.$inferSelect;
 export type NewMachine = typeof machines.$inferInsert;
 export type NodeMapping = typeof nodeMappings.$inferSelect;
 export type NewNodeMapping = typeof nodeMappings.$inferInsert;
-export type OpcuaDataRow = typeof opcuaData.$inferSelect;
-export type OpcuaDataDlqRow = typeof opcuaDataDlq.$inferSelect;
-export type AnnotationRow = typeof annotations.$inferSelect;
-export type NewAnnotation = typeof annotations.$inferInsert;
-export type User = typeof users.$inferSelect;
-export type NewUser = typeof users.$inferInsert;
-export type AuditLog = typeof auditLogs.$inferSelect;
-export type NewAuditLog = typeof auditLogs.$inferInsert;
 export type WebhookRow = typeof webhooks.$inferSelect;
 export type NewWebhook = typeof webhooks.$inferInsert;
-export type ShareTokenRow = typeof shareTokens.$inferSelect;
-export type NewShareToken = typeof shareTokens.$inferInsert;
 export type CustomWidgetRow = typeof customWidgets.$inferSelect;
-export type NewCustomWidget = typeof customWidgets.$inferInsert;
-
-// Compliance
-export type ComplianceAuditLog = typeof complianceAuditLogs.$inferSelect;
-export type NewComplianceAuditLog = typeof complianceAuditLogs.$inferInsert;
-export type DashboardVersion = typeof dashboardVersions.$inferSelect;
-export type NewDashboardVersion = typeof dashboardVersions.$inferInsert;
 
 // SPC
 export type SpcProfile = typeof spcProfiles.$inferSelect;
 export type NewSpcProfile = typeof spcProfiles.$inferInsert;
-export type SpcAlert = typeof spcAlerts.$inferSelect;
 export type NewSpcAlert = typeof spcAlerts.$inferInsert;
 
 // Recipe / Batch
-export type Recipe = typeof recipes.$inferSelect;
 export type NewRecipe = typeof recipes.$inferInsert;
-export type Batch = typeof batches.$inferSelect;
 export type NewBatch = typeof batches.$inferInsert;
 
-// Digital Twin
-export type DigitalTwinTemplate = typeof digitalTwinTemplates.$inferSelect;
-export type NewDigitalTwinTemplate = typeof digitalTwinTemplates.$inferInsert;
-export type DigitalTwinInstance = typeof digitalTwinInstances.$inferSelect;
-export type NewDigitalTwinInstance = typeof digitalTwinInstances.$inferInsert;
-
-// Edge Gateway
-export type EdgeSyncQueueRow = typeof edgeSyncQueue.$inferSelect;
-export type NewEdgeSyncQueueRow = typeof edgeSyncQueue.$inferInsert;
-export type EdgeConfigRow = typeof edgeConfig.$inferSelect;
-export type NewEdgeConfigRow = typeof edgeConfig.$inferInsert;
-
 // Multi-plant
-export type PlantRow = typeof plants.$inferSelect;
 export type NewPlant = typeof plants.$inferInsert;
-export type PlantMembershipRow = typeof plantMemberships.$inferSelect;
 export type NewPlantMembership = typeof plantMemberships.$inferInsert;
 
 // OEE
 export type OeeConfigRow = typeof oeeConfig.$inferSelect;
-export type NewOeeConfig = typeof oeeConfig.$inferInsert;
-export type OeeManualEntryRow = typeof oeeManualEntries.$inferSelect;
-export type NewOeeManualEntry = typeof oeeManualEntries.$inferInsert;
 
 // Alerting
 export type AlertRuleRow = typeof alertRules.$inferSelect;
 export type NewAlertRule = typeof alertRules.$inferInsert;
 export type AlertHistoryRow = typeof alertHistory.$inferSelect;
 export type NewAlertHistory = typeof alertHistory.$inferInsert;
-export type NotificationChannelRow = typeof notificationChannels.$inferSelect;
 export type NewNotificationChannel = typeof notificationChannels.$inferInsert;
-
-// Reports
-export type ReportTemplateRow = typeof reportTemplates.$inferSelect;
-export type NewReportTemplate = typeof reportTemplates.$inferInsert;
-export type ReportScheduleRow = typeof reportSchedules.$inferSelect;
-export type NewReportSchedule = typeof reportSchedules.$inferInsert;
-export type ReportHistoryRow = typeof reportHistory.$inferSelect;
-export type NewReportHistory = typeof reportHistory.$inferInsert;
 
 // Quality and operations evidence. Request-facing mutations are validated by their routes.
 export const qualityInspections = pgTable(

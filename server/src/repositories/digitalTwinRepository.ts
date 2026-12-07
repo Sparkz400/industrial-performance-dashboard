@@ -1,4 +1,4 @@
-import { and, eq, desc } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { machineScope } from "../services/accessScope.js";
 
 import db from "../database/db.js";

@@ -18,6 +18,8 @@ export interface AvailabilityResult {
   plannedStopTimeMinutes: number;
   totalTimeMinutes: number;
   unknownTimeMinutes: number;
+  /** False when any time is unknown or nothing was scheduled (all planned stop). */
+  dataComplete: boolean;
 }
 
 export interface PerformanceResult {
@@ -253,6 +255,8 @@ export const oeeCalculationService = {
       plannedStopTimeMinutes: plannedStopMs / 60_000,
       totalTimeMinutes: totalMs / 60_000,
       unknownTimeMinutes: unknownMs / 60_000,
+      // An all-planned window has no availability; 0 stays only for chart compatibility.
+      dataComplete: unknownMs === 0 && scheduledMs > 0,
     };
   },
 
@@ -319,7 +323,8 @@ export const oeeCalculationService = {
     return {
       performance: Math.min(1, Math.max(0, performance)),
       totalCount,
-      dataComplete,
+      // Above 100% means a wrong cycle standard or counter: the capped value is not a measurement.
+      dataComplete: dataComplete && performance <= 1,
     };
   },
 
@@ -327,6 +332,7 @@ export const oeeCalculationService = {
     machineId: number,
     startDate: Date,
     endDate: Date,
+    measuredTotal?: number,
   ): Promise<QualityResult> {
     validateRange(startDate, endDate);
     const config = ensureConfig(await oeeRepository.getConfig(machineId));
@@ -377,14 +383,18 @@ export const oeeCalculationService = {
       );
     }
 
-    const totalCount = goodCount + rejectCount;
+    // Same rule as the shift report: good over the measured total when there is one.
+    const totalCount = measuredTotal || goodCount + rejectCount;
     const quality = totalCount > 0 ? goodCount / totalCount : 0;
 
     return {
       quality: Math.min(1, Math.max(0, quality)),
       goodCount,
       rejectCount,
-      dataComplete: dataComplete && totalCount > 0,
+      dataComplete:
+        dataComplete &&
+        totalCount > 0 &&
+        goodCount + rejectCount === totalCount,
     };
   },
 
@@ -406,7 +416,12 @@ export const oeeCalculationService = {
       availability.runningTimeMinutes,
     );
 
-    const quality = await this.calculateQuality(machineId, startDate, endDate);
+    const quality = await this.calculateQuality(
+      machineId,
+      startDate,
+      endDate,
+      performance.dataComplete ? performance.totalCount : undefined,
+    );
 
     const oee =
       availability.availability * performance.performance * quality.quality;
@@ -425,7 +440,7 @@ export const oeeCalculationService = {
       startDate: startDate.toISOString(),
       endDate: endDate.toISOString(),
       dataComplete:
-        availability.unknownTimeMinutes === 0 &&
+        availability.dataComplete &&
         performance.dataComplete &&
         quality.dataComplete,
     };
@@ -438,6 +453,9 @@ export const oeeCalculationService = {
     granularity: Granularity,
   ): Promise<OeeHistoryEntry[]> {
     validateRange(startDate, endDate);
+    // Each bucket runs several queries in turn; bound the work one request can ask for.
+    if (endDate.getTime() - startDate.getTime() > 366 * 86_400_000)
+      throw new ValidationError("Choose a range of up to 366 days");
     // Validate config exists before iterating buckets
     ensureConfig(await oeeRepository.getConfig(machineId));
 
@@ -447,6 +465,10 @@ export const oeeCalculationService = {
       granularity,
       await oeeRepository.getTimezone(machineId),
     );
+    if (buckets.length > 2000)
+      throw new ValidationError(
+        "Choose a shorter range or a coarser granularity (at most 2000 buckets)",
+      );
     const results: OeeHistoryEntry[] = [];
 
     for (const bucket of buckets) {

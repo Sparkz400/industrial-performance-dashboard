@@ -23,7 +23,7 @@ separate installations: this is asset/site authorization, not tenant isolation.
 
 REST calls, exports and socket subscriptions enforce the current
 account and asset scope. Grant changes invalidate existing non-administrator
-sessions, including streamed exports; socket revalidation also runs every second.
+sessions, including streamed exports; socket revalidation also runs every 5 seconds and on every client message.
 The browser clears account caches and signs out after revocation. Recovery mode
 remains read-only. New routes default to administrator-only until explicitly scoped.
 

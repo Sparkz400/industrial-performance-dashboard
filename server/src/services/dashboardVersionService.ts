@@ -1,5 +1,8 @@
 import { dashboardVersionRepository } from "../repositories/dashboardVersionRepository.js";
-import { dashboardRepository } from "../repositories/dashboardRepository.js";
+import {
+  dashboardRepository,
+  type DashboardSaveMeta,
+} from "../repositories/dashboardRepository.js";
 import { NotFoundError } from "../utils/errors.js";
 import logger from "../utils/logger.js";
 
@@ -13,35 +16,12 @@ export interface VersionDiff {
 }
 
 export const dashboardVersionService = {
-  async createVersionSnapshot(
-    dashboardId: string,
-    dashboard: { name: string; widgets: unknown; layout: unknown },
-    userId: number | null,
-    changeDescription?: string,
-  ) {
-    const latestVersion =
-      await dashboardVersionRepository.getLatestVersionNumber(dashboardId);
-    const nextVersion = latestVersion + 1;
-
-    const version = await dashboardVersionRepository.createVersion({
-      dashboardId,
-      version: nextVersion,
-      name: dashboard.name,
-      widgets: dashboard.widgets,
-      layout: dashboard.layout,
-      changeDescription: changeDescription ?? null,
-      createdBy: userId,
-    });
-
-    logger.info(
-      `[DashboardVersion] Created version ${nextVersion} for dashboard "${dashboardId}"`,
-    );
-
-    return version;
-  },
-
   async listVersions(dashboardId: string) {
     return dashboardVersionRepository.listVersions(dashboardId);
+  },
+
+  async getVersion(dashboardId: string, version: number) {
+    return dashboardVersionRepository.getVersion(dashboardId, version);
   },
 
   async getVersionDiff(
@@ -123,6 +103,7 @@ export const dashboardVersionService = {
     dashboardId: string,
     version: number,
     userId: number | null,
+    afterSave?: DashboardSaveMeta["afterSave"],
   ) {
     const ver = await dashboardVersionRepository.getVersion(
       dashboardId,
@@ -132,12 +113,19 @@ export const dashboardVersionService = {
       throw new NotFoundError(`Dashboard version ${version}`);
     }
 
-    const restored = await dashboardRepository.saveWithHistory({
-      id: dashboardId,
-      name: ver.name,
-      widgets: ver.widgets as any,
-      layout: ver.layout as any,
-    });
+    const restored = await dashboardRepository.saveWithHistory(
+      {
+        id: dashboardId,
+        name: ver.name,
+        widgets: ver.widgets as any,
+        layout: ver.layout as any,
+      },
+      {
+        createdBy: userId,
+        changeDescription: `Restored from version ${version}`,
+        afterSave,
+      },
+    );
 
     logger.info(
       `[DashboardVersion] Restored dashboard "${dashboardId}" to version ${version} by user ${userId}`,

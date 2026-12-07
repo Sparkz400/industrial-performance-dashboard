@@ -4,7 +4,7 @@ vi.mock("../../services/sessionAccess.js", () => ({
       ? { id: session.userId, role: session.userRole ?? "viewer" }
       : null,
 }));
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import type { Request, Response, NextFunction } from "express";
 
 // Mock the logger

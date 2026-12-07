@@ -77,10 +77,10 @@ export function useAlarmData(): UseAlarmDataReturn {
     }
   }, []);
 
-  // Fetch initial data
+  // Load on mount and on every reconnect: events sent while disconnected are not replayed.
   useEffect(() => {
     void fetchAlarms();
-  }, [fetchAlarms]);
+  }, [fetchAlarms, socketConnected]);
 
   // Socket.IO real-time updates
   useEffect(() => {

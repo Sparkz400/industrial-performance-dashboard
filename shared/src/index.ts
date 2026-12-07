@@ -37,8 +37,6 @@ export type {
   TimeRange,
   Notification,
   Alarm,
-  AlarmRule,
-  AggregateDataPoint,
   Annotation,
   AuditLogEntry,
   // Webhooks
@@ -53,8 +51,6 @@ export type {
   WidgetSettingsField,
   CustomWidgetRegistration,
   // Compliance
-  ElectronicSignature,
-  ComplianceAuditEntry,
   DashboardVersion,
   VersionDiff,
   // SPC
@@ -73,26 +69,15 @@ export type {
   DigitalTwinTemplate,
   TwinNodeBinding,
   DigitalTwinInstance,
-  TwinLiveData,
-  // Edge Gateway
-  EdgeSyncStatus,
-  EdgeConfig,
-  EdgeIngestPayload,
   // Multi-plant
   Plant,
-  PlantMembership,
   // OEE
   OeeConfig,
-  OeeManualEntry,
-  OeeResult,
   // Alert Engine
   AlertRule as AlertEngineRule,
-  AlertHistoryEntry,
-  NotificationChannel,
   // Reports
   ReportTemplate,
   ReportSchedule,
-  ReportHistoryEntry,
   // Trending
   TrendingDataPoint,
   TrendingSeries,
@@ -104,6 +89,7 @@ export type {
   AlertCondition,
   ReportType,
 } from "./domain-types.js";
+export { ALERT_CONDITIONS } from "./domain-types.js";
 
 // Socket.io Event Types
 export type {
@@ -119,7 +105,6 @@ export type {
   SpcAlertEvent,
   BatchStatusEvent,
   EdgeSyncStatusEvent,
-  AlertNotification,
   ServerToClientEvents,
   ClientToServerEvents,
   InterServerEvents,
@@ -192,8 +177,6 @@ export type {
   // Node Data API
   NodeDataPoint,
   // Aggregate API
-  // Compliance API
-  VerifySignatureRequest,
   // SPC API
   CreateSpcProfileRequest,
   // Recipe API
@@ -201,7 +184,6 @@ export type {
   UpdateRecipeRequest,
   // Batch API
   CreateBatchRequest,
-  CompareBatchesRequest,
   // Digital Twin API
   CreateTwinTemplateRequest,
   CreateTwinInstanceRequest,
@@ -252,3 +234,4 @@ export type {
 } from "./operationalDiagnostics.js";
 export * from "./derivedSignals.js";
 export type * from "./sharing.js";
+export { csvCell } from "./csv.js";

@@ -1,16 +1,12 @@
 import express, { type Request, type Response } from "express";
+import { X509Certificate } from "node:crypto";
 import fs from "fs";
 import { promisify } from "util";
-import logger from "../../utils/logger.js";
 import certificateManager from "../services/certificateManager.js";
 import opcuaConnectionManager from "../services/opcuaConnectionManager.js";
 import { asyncHandler } from "../../middleware/errorHandler.js";
 import { requireRole } from "../../middleware/auth.js";
-import {
-  AppError,
-  NotFoundError,
-  ValidationError,
-} from "../../utils/errors.js";
+import { NotFoundError, ValidationError } from "../../utils/errors.js";
 
 const router = express.Router();
 
@@ -116,6 +112,7 @@ router.get(
       certificatePath: certificateFile,
       privateKeyPath: privateKeyFile,
       hasPrivateKey: keyExists,
+      validTo: new Date(new X509Certificate(certificate).validTo).toISOString(),
     });
   }),
 );

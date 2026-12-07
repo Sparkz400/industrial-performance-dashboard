@@ -12,7 +12,7 @@ import { asyncHandler } from "../middleware/errorHandler.js";
 import { requireRole } from "../middleware/auth.js";
 import { ConflictError, ValidationError } from "../utils/errors.js";
 import { energyAnalysis } from "../services/energyAnalysis.js";
-import { report } from "./productionRoutes.js";
+import { report } from "../services/shiftReport.js";
 const router = Router(),
   id = Joi.object({ id: Joi.number().integer().positive().required() });
 router.get(

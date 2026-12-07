@@ -32,6 +32,7 @@ const snapshots = () =>
   mocks.moving.mock.results.map((result) => result.value.snapshot);
 
 it("keeps each machine and profile's window, judges only full windows and restarts runs", async () => {
+  // A window of 3 judges the newest value against the 3 before it: 4 samples.
   const profiles = [
     { id: 301, machineId: 1, method: "moving_avg", windowSize: 3 },
     { id: 302, machineId: 1, method: "moving_avg", windowSize: 3 },
@@ -41,6 +42,7 @@ it("keeps each machine and profile's window, judges only full windows and restar
   let t = 0;
   const at = () => ++t * 1000;
   for (const [value, machine] of [
+    [5, 1],
     [10, 1],
     [999, 2],
     [20, 1],
@@ -49,8 +51,8 @@ it("keeps each machine and profile's window, judges only full windows and restar
   expect(mocks.moving).not.toHaveBeenCalled();
   await spcService.evaluateDataPoint("Temperature", 30, 1, at());
   expect(snapshots()).toEqual([
-    [10, 20, 30],
-    [10, 20, 30],
+    [5, 10, 20, 30],
+    [5, 10, 20, 30],
   ]);
 
   // A duplicate or older timestamp (the value re-sent on reconnect) is not counted twice.
@@ -58,7 +60,7 @@ it("keeps each machine and profile's window, judges only full windows and restar
   await spcService.evaluateDataPoint("Temperature", 5, 1, 500);
   expect(mocks.moving).toHaveBeenCalledTimes(2);
 
-  // A bad sample ends the run; three new good samples are needed again.
+  // A bad sample ends the run; four new good samples are needed again.
   await spcService.evaluateDataPoint(
     "Temperature",
     null,
@@ -68,18 +70,20 @@ it("keeps each machine and profile's window, judges only full windows and restar
   );
   await spcService.evaluateDataPoint("Temperature", 40, 1, at());
   await spcService.evaluateDataPoint("Temperature", 41, 1, at());
-  expect(mocks.moving).toHaveBeenCalledTimes(2);
   await spcService.evaluateDataPoint("Temperature", 42, 1, at());
-  expect(snapshots().at(-1)).toEqual([40, 41, 42]);
+  expect(mocks.moving).toHaveBeenCalledTimes(2);
+  await spcService.evaluateDataPoint("Temperature", 43, 1, at());
+  expect(snapshots().at(-1)).toEqual([40, 41, 42, 43]);
 
   // After a restart (here: a profile edit clears its window) the stored run is reloaded.
   mocks.update.mockResolvedValue(profiles[0]);
   await spcService.updateProfile(301, { windowSize: 3 });
   mocks.recent.mockResolvedValueOnce([
-    { value: 41, at: new Date(t * 1000 - 1000) },
-    { value: 42, at: new Date(t * 1000) },
+    { value: 41, at: new Date(t * 1000 - 2000) },
+    { value: 42, at: new Date(t * 1000 - 1000) },
+    { value: 43, at: new Date(t * 1000) },
   ]);
-  await spcService.evaluateDataPoint("Temperature", 43, 1, at());
+  await spcService.evaluateDataPoint("Temperature", 44, 1, at());
   expect(mocks.recent).toHaveBeenCalledWith(
     1,
     "Temperature",
@@ -88,8 +92,8 @@ it("keeps each machine and profile's window, judges only full windows and restar
   );
   // Profile 302 was not edited and keeps its run (the evaluator slices its own window).
   expect(snapshots().slice(-2)).toEqual([
-    [41, 42, 43],
-    [40, 41, 42, 43],
+    [41, 42, 43, 44],
+    [40, 41, 42, 43, 44],
   ]);
   // Legacy unscoped samples and non-finite values never reach an evaluator.
   await spcService.evaluateDataPoint("Temperature", 1);
@@ -105,10 +109,10 @@ it("evaluates samples of one signal in arrival order even when not awaited", asy
   mocks.recent.mockReturnValueOnce(
     new Promise((resolve) => (release = () => resolve([]))),
   );
-  const pending = [1, 2, 3].map((value) =>
+  const pending = [1, 2, 3, 4].map((value) =>
     spcService.evaluateDataPoint("Flow", value, 3, value * 1000),
   );
   release();
   await Promise.all(pending);
-  expect(snapshots()).toEqual([[1, 2, 3]]);
+  expect(snapshots()).toEqual([[1, 2, 3, 4]]);
 });

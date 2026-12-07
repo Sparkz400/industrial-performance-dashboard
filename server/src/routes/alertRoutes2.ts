@@ -1,6 +1,7 @@
 import { auditRequest } from "../services/auditLogService.js";
 import { Router, type Request, type Response } from "express";
 import Joi from "joi";
+import { ALERT_CONDITIONS } from "@performance-dashboard/shared";
 import {
   validateBody,
   validateParams,
@@ -32,19 +33,7 @@ const ruleBodySchema = Joi.object({
   plantId: Joi.number().integer().optional().allow(null),
   nodeKey: Joi.string().required(),
   condition: Joi.string()
-    .valid(
-      "gt",
-      "gte",
-      "lt",
-      "lte",
-      "eq",
-      "neq",
-      "between",
-      "outside",
-      "range",
-      "rate_of_change",
-      "state_change",
-    )
+    .valid(...ALERT_CONDITIONS)
     .required(),
   threshold: Joi.number().optional().allow(null),
   thresholdHigh: Joi.number().optional().allow(null),
@@ -67,19 +56,7 @@ const ruleUpdateSchema = Joi.object({
   plantId: Joi.number().integer().optional().allow(null),
   nodeKey: Joi.string().optional(),
   condition: Joi.string()
-    .valid(
-      "gt",
-      "gte",
-      "lt",
-      "lte",
-      "eq",
-      "neq",
-      "between",
-      "outside",
-      "range",
-      "rate_of_change",
-      "state_change",
-    )
+    .valid(...ALERT_CONDITIONS)
     .optional(),
   threshold: Joi.number().optional().allow(null),
   thresholdHigh: Joi.number().optional().allow(null),
@@ -227,17 +204,6 @@ router.put(
   }),
 );
 
-router.put(
-  "/history/:id/resolve",
-  requireAuth,
-  validateParams(idParamSchema),
-  asyncHandler(async (req: Request, res: Response) => {
-    res.status(409).json({
-      error: "Alarms clear only when good measurements confirm recovery.",
-    });
-  }),
-);
-
 // ===== Channels =====
 
 router.get(
@@ -253,26 +219,6 @@ router.get(
       })),
     );
   }),
-);
-
-router.post("/channels", requireAuth, requireRole("admin"), (_req, res) => {
-  res.status(501).json({
-    error:
-      "Channel delivery is not implemented. Configure signed webhooks instead.",
-  });
-});
-
-router.put(
-  "/channels/:id",
-  requireAuth,
-  requireRole("admin"),
-  validateParams(idParamSchema),
-  (_req, res) => {
-    res.status(501).json({
-      error:
-        "Channel delivery is not implemented. Configure signed webhooks instead.",
-    });
-  },
 );
 
 router.delete(

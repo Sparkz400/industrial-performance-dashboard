@@ -102,6 +102,11 @@ const TrendingExplorerWidget: React.FC<TrendingExplorerWidgetProps> = ({
         />
       </Box>
 
+      {error && (
+        <Typography role="status" variant="body2" sx={{ color: 'error.main' }}>
+          {data ? 'Refresh failed; showing the last loaded history.' : 'History is unavailable.'}
+        </Typography>
+      )}
       {/* Chart */}
       <Box sx={{ flexGrow: 1, minHeight: 0 }}>
         <TrendingExplorerWidgetView series={data ?? []} isLoading={isLoading} />

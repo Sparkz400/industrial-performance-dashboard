@@ -1,5 +1,18 @@
+import { AsyncResource } from "node:async_hooks";
 import type pg from "pg";
 import { accessScope } from "../services/requestScope.js";
+
+/**
+ * pg-pool hands a freed connection to a queued waiter inside the releasing caller's async
+ * context, so pool.query would read the releaser's scope. Run each callback in its caller's.
+ */
+export function bindPoolContext(pool: pg.Pool): void {
+  const connect = pool.connect.bind(pool) as (callback?: unknown) => unknown;
+  pool.connect = ((callback?: (...args: unknown[]) => void) =>
+    callback
+      ? connect(AsyncResource.bind(callback))
+      : connect()) as pg.Pool["connect"];
+}
 
 /** Serialize setting the scope and its query on a pooled connection, including callback callers. */
 export function installQueryScope(client: pg.PoolClient): void {

@@ -203,7 +203,7 @@ export async function approveBaseline(
       [b.profile_id],
     );
     await c.query(
-      "UPDATE spc_profiles SET mean=$2,stddev=$3,lcl=$4,ucl=$5,sensitivity=3,last_computed_at=now(),updated_at=now() WHERE id=$1",
+      "UPDATE spc_profiles SET mean=$2,stddev=$3,lcl=$4,ucl=$5,last_computed_at=now(),updated_at=now() WHERE id=$1",
       [
         b.profile_id,
         e.mean,

@@ -100,7 +100,7 @@ const DigitalTwinWidget: React.FC<DigitalTwinWidgetProps> = ({ config = {}, onEr
             color: 'text.secondary',
           }}
         >
-          Digital Twin instance not found.
+          {error ? 'Digital twin data is unavailable.' : 'Digital Twin instance not found.'}
         </Typography>
       </Box>
     );

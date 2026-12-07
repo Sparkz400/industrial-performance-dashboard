@@ -104,7 +104,13 @@ export const ProductValuesPanel: React.FC = () => {
         {field('reference', 'Source of the values')}
         <Button
           variant="contained"
-          disabled={!draft.product.trim() || !draft.reference.trim()}
+          disabled={
+            !draft.product.trim() ||
+            !draft.reference.trim() ||
+            // A blank price would be saved as 0, not "not priced".
+            draft.unitValue.trim() === '' ||
+            draft.scrapCost.trim() === ''
+          }
           onClick={async () => {
             setError('');
             try {

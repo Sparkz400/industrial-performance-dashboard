@@ -66,11 +66,6 @@ export interface UpdateTwinInstanceRequest {
   bindings?: TwinNodeBinding[];
 }
 
-export interface ElementHistoryPoint {
-  timestamp: string;
-  value: number | null;
-}
-
 type StoredTemplate = Omit<TwinTemplate, 'elements'> & { elementMappings: TwinElementDefinition[] };
 type StoredInstance = Omit<TwinInstance, 'bindings'> & {
   nodeBindings: TwinNodeBinding[];
@@ -86,12 +81,6 @@ const instanceResult = (row: StoredInstance): TwinInstance => ({
   values: row.values ?? {},
 });
 
-export interface ElementHistoryFilters {
-  elementId: string;
-  startDate?: string;
-  endDate?: string;
-}
-
 // ── Query Keys ─────────────────────────────────────────────────────────────
 
 const twinKeys = {
@@ -100,8 +89,6 @@ const twinKeys = {
   template: (id: number) => [...twinKeys.all, 'template', id] as const,
   instances: (machineId?: number) => [...twinKeys.all, 'instances', machineId] as const,
   instance: (id: number) => [...twinKeys.all, 'instance', id] as const,
-  elementHistory: (instanceId: number, elementId: string, startDate?: string, endDate?: string) =>
-    [...twinKeys.all, 'element-history', instanceId, elementId, startDate, endDate] as const,
 };
 
 // ── Hooks ──────────────────────────────────────────────────────────────────
@@ -198,7 +185,7 @@ export function useCreateTwinInstance() {
         nodeBindings: bindings,
       }) as Promise<TwinInstance>,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: twinKeys.instances() });
+      queryClient.invalidateQueries({ queryKey: [...twinKeys.all, 'instances'] });
     },
   });
 }
@@ -246,7 +233,7 @@ export function useUpdateTwinInstance() {
         ...(bindings ? { nodeBindings: bindings } : {}),
       }) as Promise<TwinInstance>,
     onSuccess: (_data, variables) => {
-      queryClient.invalidateQueries({ queryKey: twinKeys.instances() });
+      queryClient.invalidateQueries({ queryKey: [...twinKeys.all, 'instances'] });
       queryClient.invalidateQueries({ queryKey: twinKeys.instance(variables.id) });
     },
   });
@@ -260,36 +247,7 @@ export function useDeleteTwinInstance() {
   return useMutation({
     mutationFn: (id: number) => api.delete(API_ENDPOINTS.digitalTwins.instanceById(id)),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: twinKeys.instances() });
+      queryClient.invalidateQueries({ queryKey: [...twinKeys.all, 'instances'] });
     },
-  });
-}
-
-/**
- *
- * @param instanceId
- * @param elementId
- * @param startDate
- * @param endDate
- */
-export function useElementHistory(
-  instanceId: number,
-  elementId: string,
-  startDate?: string,
-  endDate?: string,
-) {
-  return useQuery({
-    queryKey: twinKeys.elementHistory(instanceId, elementId, startDate, endDate),
-    queryFn: async () => {
-      const params = new URLSearchParams();
-      params.set('elementId', elementId);
-      if (startDate) params.set('startDate', startDate);
-      if (endDate) params.set('endDate', endDate);
-      const response = (await api.get(
-        `${API_ENDPOINTS.digitalTwins.elementHistory(instanceId)}?${params.toString()}`,
-      )) as { dataPoints: ElementHistoryPoint[] };
-      return response.dataPoints;
-    },
-    enabled: instanceId > 0 && !!elementId && !!startDate && !!endDate,
   });
 }

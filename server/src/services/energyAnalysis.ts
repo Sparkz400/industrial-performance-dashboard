@@ -44,6 +44,15 @@ export function calculateEnergy(
     s.status_code?.startsWith("Good") &&
     s.signal_metadata?.namespaceUri === meter.signal.namespaceUri &&
     s.signal_metadata.identifier === meter.signal.identifier;
+  // Parse once and walk forward with the samples: a filter per pair was samples × intervals.
+  const spans = intervals
+    .map((s) => ({
+      start: Date.parse(s.start),
+      end: Date.parse(s.end),
+      state: s.state,
+    }))
+    .sort((x, y) => x.start - y.start);
+  let first = 0;
   for (let i = 1; i < samples.length; i++) {
     const a = samples[i - 1],
       b = samples[i],
@@ -73,19 +82,15 @@ export function calculateEnergy(
     kWh += energy;
     coveredMs += b.timestamp.getTime() - a.timestamp.getTime();
     usable++;
-    const covering = intervals.filter(
-      (s) =>
-        Date.parse(s.start) < b.timestamp.getTime() &&
-        Date.parse(s.end) > a.timestamp.getTime(),
-    );
+    const from = a.timestamp.getTime(),
+      to = b.timestamp.getTime();
+    while (first < spans.length && spans[first].end <= from) first++;
+    const covering: typeof spans = [];
+    for (let j = first; j < spans.length && spans[j].start < to; j++)
+      if (spans[j].end > from) covering.push(spans[j]);
     const coverage = covering.reduce(
       (sum, s) =>
-        sum +
-        Math.max(
-          0,
-          Math.min(Date.parse(s.end), b.timestamp.getTime()) -
-            Math.max(Date.parse(s.start), a.timestamp.getTime()),
-        ),
+        sum + Math.max(0, Math.min(s.end, to) - Math.max(s.start, from)),
       0,
     );
     if (

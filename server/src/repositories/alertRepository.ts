@@ -8,7 +8,6 @@ import {
   notificationChannels,
   type NewAlertRule,
   type NewAlertHistory,
-  type NewNotificationChannel,
 } from "../database/schema.js";
 
 export type AlertSeverityValue =
@@ -56,14 +55,6 @@ export interface AlertHistoryFilters {
   endDate?: string | Date;
   limit?: number;
   offset?: number;
-}
-
-export interface NotificationChannelInput {
-  name: string;
-  type: string;
-  config: Record<string, unknown>;
-  isActive?: boolean;
-  createdBy?: number | null;
 }
 
 export const alertRepository = {
@@ -249,34 +240,6 @@ export const alertRepository = {
       .select()
       .from(notificationChannels)
       .orderBy(desc(notificationChannels.createdAt));
-  },
-
-  async findChannelById(id: number) {
-    const result = await getReadDb()
-      .select()
-      .from(notificationChannels)
-      .where(eq(notificationChannels.id, id));
-    return result[0] ?? null;
-  },
-
-  async createChannel(input: NotificationChannelInput) {
-    const [created] = await db
-      .insert(notificationChannels)
-      .values(input as NewNotificationChannel)
-      .returning();
-    return created;
-  },
-
-  async updateChannel(id: number, input: Partial<NotificationChannelInput>) {
-    const result = await db
-      .update(notificationChannels)
-      .set({
-        ...input,
-        updatedAt: new Date(),
-      })
-      .where(eq(notificationChannels.id, id))
-      .returning();
-    return result[0] ?? null;
   },
 
   async deleteChannel(id: number) {

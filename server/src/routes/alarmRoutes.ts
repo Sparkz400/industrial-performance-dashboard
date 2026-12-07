@@ -1,11 +1,6 @@
-import { auditRequest } from "../services/auditLogService.js";
 import { Router, type Request, type Response } from "express";
 import Joi from "joi";
-import {
-  validateBody,
-  validateParams,
-  validateQuery,
-} from "../middleware/validation.js";
+import { validateParams, validateQuery } from "../middleware/validation.js";
 import { asyncHandler } from "../middleware/errorHandler.js";
 import { alarmRepository } from "../repositories/alarmRepository.js";
 import alarmEvaluator from "../services/alarmService.js";
@@ -65,18 +60,6 @@ router.post(
       return;
     }
     res.json({ alarm });
-  }),
-);
-
-// ===== Clear Alarm =====
-
-router.post(
-  "/:id/clear",
-  validateParams(idParamSchema),
-  asyncHandler(async (req: Request, res: Response) => {
-    res.status(409).json({
-      error: "Alarms clear only when good measurements confirm recovery.",
-    });
   }),
 );
 

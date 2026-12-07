@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Alert,
   Box,
@@ -24,6 +24,7 @@ import {
 import { useT } from '@/i18n';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { localInput, operationRequest, toIso } from './api';
+import { downloadJson } from '../production/productionApi';
 type Input = {
   key: string;
   namespaceUri: string | null;
@@ -170,15 +171,7 @@ export default function DerivedSignalsPanel({ machineId }: { machineId: number }
     }
   };
   const exportEvidence = () => {
-    if (!result) return;
-    const url = URL.createObjectURL(
-      new Blob([JSON.stringify(result, null, 2)], { type: 'application/json' }),
-    );
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `calculated-signal-${result.definition.id}.json`;
-    link.click();
-    URL.revokeObjectURL(url);
+    if (result) downloadJson(result, `calculated-signal-${result.definition.id}.json`);
   };
   return (
     <Stack spacing={2}>

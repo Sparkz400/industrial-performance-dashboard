@@ -159,3 +159,37 @@ it("preserves meter gaps, source identity, resets and state attribution", () => 
     ).observedKWh,
   ).toBeNull();
 });
+
+it("attributes energy across many state intervals in one pass", () => {
+  const meter = { signal, maxGapSeconds: 60, modulus: null };
+  const t0 = start.getTime(),
+    hours = 8,
+    seconds = hours * 3600;
+  // 1 Hz meter readings and a state change every 30 s (960 intervals), alternating.
+  const samples = Array.from({ length: seconds + 1 }, (_, i) => ({
+    timestamp: new Date(t0 + i * 1000),
+    value: i,
+    status_code: "Good",
+    signal_metadata: signal,
+  }));
+  const intervals = Array.from({ length: seconds / 30 }, (_, i) => ({
+    start: new Date(t0 + i * 30_000).toISOString(),
+    end: new Date(t0 + (i + 1) * 30_000).toISOString(),
+    state: (i % 2 ? "running" : "idle") as "running" | "idle",
+  }));
+  const began = performance.now();
+  const result = calculateEnergy(
+    samples,
+    meter,
+    start,
+    new Date(t0 + seconds * 1000),
+    intervals,
+  );
+  expect(performance.now() - began).toBeLessThan(1000);
+  expect(result).toMatchObject({
+    observedKWh: seconds,
+    idleKWh: seconds / 2,
+    unassignedKWh: 0,
+    complete: true,
+  });
+});

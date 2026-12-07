@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, Button, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useAuthStore } from '@/stores/useAuthStore';
@@ -295,7 +295,12 @@ export default function EnergyPanel({ machineId }: { machineId: number }) {
                     onChange={(e) => setEvidence((v) => ({ ...v, reference: e.target.value }))}
                   />
                   <Button
-                    disabled={busy || evidence.kWh === '' || !evidence.reference.trim()}
+                    disabled={
+                      busy ||
+                      evidence.kWh === '' ||
+                      evidence.toleranceKWh === '' ||
+                      !evidence.reference.trim()
+                    }
                     onClick={() => {
                       setBusy(true);
                       setError('');

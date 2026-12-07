@@ -122,8 +122,7 @@ describe("REST access matrix", () => {
       "GET /dashboards",
       "GET /production/assets",
       "GET /production/operator/owners",
-      // Plant-wide product values and reason catalog; no machine data.
-      "GET /production/product-values",
+      // Plant-wide reason catalog; no machine data. Product money values stay administrator-only.
       "GET /production/reason-codes",
       "GET /production/shifts",
       // Public metadata of registered widgets; no machine data.
@@ -180,7 +179,6 @@ describe("REST access matrix", () => {
       "GET /lines",
       "GET /production/assets",
       "GET /production/operator/owners",
-      "GET /production/product-values",
       "GET /production/reason-codes",
       "GET /production/shifts",
       "GET /widget-runtime/registrations",

@@ -55,7 +55,10 @@ export function stateTimeline(
       Number.isFinite(value) &&
       sample.statusCode?.startsWith("Good")
         ? ((Object.entries(profile.states).find(([, values]) =>
-            values.includes(value),
+            // A fractional scale gives 0.30000000000000004 for 3 × 0.1; compare with a tolerance.
+            values.some(
+              (v) => Math.abs(v - value) <= 1e-9 * Math.max(1, Math.abs(v)),
+            ),
           )?.[0] as ProductionState | undefined) ?? "unknown")
         : "unknown";
     add(Math.max(cursor, from), to, state);

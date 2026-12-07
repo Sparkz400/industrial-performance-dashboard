@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Alert, Box, Button, Paper, Stack, TextField, Typography } from '@mui/material';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ChangeoverAnalysis } from '@performance-dashboard/shared';
@@ -187,8 +187,9 @@ export default function ChangeoverPanel({ machineId }: { machineId: number }) {
                       <td>{time(c.stoppedAt)}</td>
                       <td>{time(c.resumedAt)}</td>
                       <td>{minutes(c.actualSeconds)}</td>
-                      <td>{minutes(c.breakSeconds)}</td>
-                      <td>{minutes(c.confirmedSeconds)}</td>
+                      {/* An unmeasured changeover has no break or confirmed time, not zero. */}
+                      <td>{minutes(c.actualSeconds == null ? null : c.breakSeconds)}</td>
+                      <td>{minutes(c.actualSeconds == null ? null : c.confirmedSeconds)}</td>
                       <td>{c.issue ?? t('Measured', 'Gemessen')}</td>
                     </tr>
                   ))}

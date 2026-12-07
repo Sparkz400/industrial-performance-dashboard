@@ -4,7 +4,7 @@ vi.mock("../../database/db.js", () => ({ default: {} }));
 vi.mock("../../queue/opcuaQueueWorker.js", () => ({
   default: { enqueue: vi.fn() },
 }));
-const { parseMessage, jsonPointer } =
+const { parseMessage, jsonPointer, publicBrokerUrl } =
   await import("../../services/mqttIngestion.js");
 
 const source = { id: 4, machineId: 7, brokerUrl: "mqtts://broker.test:8883" };
@@ -69,6 +69,16 @@ it("maps values by JSON pointer with a source timestamp and a stable identity", 
   expect(epoch.measurements[0].timestamp.toISOString()).toBe(
     "2026-05-01T06:00:01.000Z",
   );
+  // Unix seconds would land in 1970; they are refused, not stored.
+  const seconds = parseMessage(
+    source,
+    mappings.slice(0, 1),
+    "line/press",
+    message({ ts: Date.parse("2026-05-01T06:00:01Z") / 1000, p: 4.6 }),
+    at,
+  );
+  expect(seconds.measurements).toEqual([]);
+  expect(seconds.rejected).toMatch(/No source timestamp/);
 });
 
 it("refuses messages it cannot place in time and marks unusable values bad", () => {
@@ -113,4 +123,13 @@ it("reads RFC 6901 pointers including escaped keys", () => {
   expect(jsonPointer({ "a/b": { "m~n": 3 } }, "/a~1b/m~0n")).toBe(3);
   expect(jsonPointer({ a: 1 }, "/missing")).toBeUndefined();
   expect(jsonPointer([5, 6], "/1")).toBe(6);
+});
+
+it("keeps credentials and options out of the broker URL that readings carry", () => {
+  expect(publicBrokerUrl("mqtts://broker.test:8883")).toBe(
+    "mqtts://broker.test:8883",
+  );
+  expect(
+    publicBrokerUrl("mqtts://reader:s%40cret@broker.test:8883?clientId=x#y"),
+  ).toBe("mqtts://broker.test:8883");
 });

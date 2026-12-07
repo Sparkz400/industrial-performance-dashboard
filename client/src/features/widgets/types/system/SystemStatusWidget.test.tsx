@@ -1,4 +1,3 @@
-import React from 'react';
 import { afterEach, beforeEach, it, expect, vi } from 'vitest';
 import { render, screen, act, cleanup } from '@testing-library/react';
 vi.mock('@/stores/useAuthStore', () => ({
