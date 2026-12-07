@@ -1,8 +1,25 @@
-import rateLimit from "express-rate-limit";
+import rateLimit, { ipKeyGenerator } from "express-rate-limit";
 import type { Request, Response } from "express";
 import { createHash } from "node:crypto";
 import config from "../config/config.js";
 import { PostgresRateLimitStore } from "./postgresRateLimitStore.js";
+
+/** Failures count per account and address: one device must not lock the account everywhere. */
+export function loginAccountKey(
+  req: Pick<Request, "path" | "ip" | "body"> & {
+    session?: { userId?: number };
+  },
+): string {
+  return createHash("sha256")
+    .update(
+      req.path === "/change-password" && req.session?.userId
+        ? `user:${req.session.userId}`
+        : `login:${String(req.body?.username ?? "")
+            .trim()
+            .toLowerCase()}:${ipKeyGenerator(req.ip ?? "")}`,
+    )
+    .digest("hex");
+}
 
 export const credentialRateLimit = [
   rateLimit({
@@ -26,16 +43,7 @@ export const credentialRateLimit = [
     windowMs: 15 * 60 * 1000,
     max: 10,
     store: new PostgresRateLimitStore("login-account"),
-    keyGenerator: (req) =>
-      createHash("sha256")
-        .update(
-          req.path === "/change-password" && req.session?.userId
-            ? `user:${req.session.userId}`
-            : `login:${String(req.body?.username ?? "")
-                .trim()
-                .toLowerCase()}`,
-        )
-        .digest("hex"),
+    keyGenerator: loginAccountKey,
     skipSuccessfulRequests: true,
     standardHeaders: true,
     legacyHeaders: false,

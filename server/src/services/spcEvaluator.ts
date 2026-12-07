@@ -50,7 +50,9 @@ export function zScoreCheck(
 
 export interface MovingAverageResult extends AnomalyResult {
   movingAverage: number;
+  /** Distance of the latest value from the average, in standard deviations. */
   deviation: number;
+  stddev: number;
 }
 
 export function movingAverageCheck(
@@ -58,19 +60,17 @@ export function movingAverageCheck(
   windowSize: number,
   sensitivity: number,
 ): MovingAverageResult {
-  if (values.length === 0) {
-    return { isAnomaly: false, movingAverage: 0, deviation: 0 };
+  // The latest value is judged against the window before it; inside its own window
+  // it could never be more than (n-1)/sqrt(n) deviations away, so small windows never fired.
+  const window = values.slice(-windowSize - 1, -1);
+  if (window.length < 2) {
+    return { isAnomaly: false, movingAverage: 0, deviation: 0, stddev: 0 };
   }
-
-  const window = values.slice(-windowSize);
-  const sum = window.reduce((a, b) => a + b, 0);
-  const movingAverage = sum / window.length;
-
-  // Standard deviation of window
-  const variance =
+  const movingAverage = window.reduce((a, b) => a + b, 0) / window.length;
+  const stddev = Math.sqrt(
     window.reduce((acc, v) => acc + (v - movingAverage) ** 2, 0) /
-    window.length;
-  const stddev = Math.sqrt(variance);
+      window.length,
+  );
 
   const latest = values[values.length - 1];
   const deviation = stddev > 0 ? Math.abs(latest - movingAverage) / stddev : 0;
@@ -80,11 +80,12 @@ export function movingAverageCheck(
       isAnomaly: true,
       movingAverage,
       deviation,
+      stddev,
       alertType: latest > movingAverage ? "ucl_breach" : "lcl_breach",
     };
   }
 
-  return { isAnomaly: false, movingAverage, deviation };
+  return { isAnomaly: false, movingAverage, deviation, stddev };
 }
 
 // ---- CUSUM Check ----

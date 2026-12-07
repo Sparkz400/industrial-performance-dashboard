@@ -77,6 +77,17 @@ const sourceSchema = Joi.object({
   brokerUrl: Joi.string()
     .uri({ scheme: ["mqtts"] })
     .max(500)
+    // The URL is shown to every signed-in user; credentials go in their sealed fields.
+    .custom((value: string, helpers) => {
+      const url = new URL(value);
+      return url.username || url.password || url.search || url.hash
+        ? helpers.error("any.invalid")
+        : value;
+    })
+    .messages({
+      "any.invalid":
+        "Broker URL must not contain credentials or options; use the username and password fields.",
+    })
     .required(),
   caCertificate: Joi.string()
     .max(16384)

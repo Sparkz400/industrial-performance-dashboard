@@ -1,4 +1,4 @@
-import React, { memo } from 'react';
+import { memo } from 'react';
 import {
   Box,
   Typography,
@@ -10,6 +10,7 @@ import {
   Divider,
 } from '@mui/material';
 import WidgetSkeleton from '@/shared/components/loading/WidgetSkeleton';
+import { formatDateTime } from '@/i18n';
 
 interface AlertSummaryItem {
   id: number;
@@ -50,9 +51,7 @@ const getSeverityColor = (severity: string): 'error' | 'warning' | 'info' | 'def
 };
 
 const formatDate = (isoDate?: string): string =>
-  isoDate && Number.isFinite(Date.parse(isoDate))
-    ? new Date(isoDate).toLocaleString()
-    : 'Unknown event time';
+  isoDate && Number.isFinite(Date.parse(isoDate)) ? formatDateTime(isoDate) : 'Unknown event time';
 
 const AlertSummaryWidgetView = memo(function AlertSummaryWidgetView({
   recentAlerts,

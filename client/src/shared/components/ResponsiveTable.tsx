@@ -1,4 +1,3 @@
-import React from 'react';
 import { Table, type TableProps } from '@mui/material';
 import { useT } from '@/i18n';
 

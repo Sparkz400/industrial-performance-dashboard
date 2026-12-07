@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { Box, MenuItem, TextField } from '@mui/material';
 import { useMachineStore } from '@/stores/useMachineStore';
 import type { WidgetConfig } from '@/types';

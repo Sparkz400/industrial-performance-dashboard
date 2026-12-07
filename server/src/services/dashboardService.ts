@@ -1,5 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { dashboardRepository } from "../repositories/dashboardRepository.js";
+import {
+  dashboardRepository,
+  type DashboardSaveMeta,
+} from "../repositories/dashboardRepository.js";
 import { accessScope } from "./accessScope.js";
 import logger from "../utils/logger.js";
 import { NotFoundError, fromDatabaseError } from "../utils/errors.js";
@@ -9,6 +12,9 @@ export interface DashboardDraftInput {
   name: string;
   widgets?: unknown;
   layout?: unknown;
+  reasonForChange?: string | null;
+  createdBy?: number | null;
+  afterSave?: DashboardSaveMeta["afterSave"];
 }
 
 export interface DashboardImportInput {
@@ -103,6 +109,11 @@ export const dashboardService = {
           name: input.name.trim(),
           widgets: toArray(input.widgets),
           layout: toArray(input.layout),
+        },
+        {
+          createdBy: input.createdBy ?? null,
+          changeDescription: input.reasonForChange ?? null,
+          afterSave: input.afterSave,
         },
         (error) => {
           logger.warn(`Error updating history: ${getErrorMessage(error)}`);

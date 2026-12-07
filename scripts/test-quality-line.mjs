@@ -172,6 +172,7 @@ await dailyFixture(async ({ pool, call, users, actors, frontend, expect }) => {
       machineId: m[0],
       nodeKey: "Reference",
       method: "std_bands",
+      sensitivity: 4,
     },
     201,
   );
@@ -215,6 +216,12 @@ await dailyFixture(async ({ pool, call, users, actors, frontend, expect }) => {
   assert.ok(
     (await request("GET", `/spc/profiles/${spc.id}/capability?lsl=5&usl=15`))
       .cp > 1,
+  );
+  // Approval adopts the reviewed limits and keeps the reviewed sensitivity.
+  assert.equal(
+    (await pool.query("SELECT sensitivity FROM spc_profiles WHERE id=$1", [spc.id]))
+      .rows[0].sensitivity,
+    4,
   );
   const alternatives = await Promise.all(
     [1, 2].map(() => request("POST", `/spc/profiles/${spc.id}/compute`, {})),
@@ -409,7 +416,8 @@ await dailyFixture(async ({ pool, call, users, actors, frontend, expect }) => {
   );
   const notification = (
     await pool.query(
-      "INSERT INTO webhook_deliveries(webhook_id,event) SELECT id,$1 FROM webhooks WHERE name='No-send fixture' RETURNING id",
+      // Due a second ago: the worker compares with a millisecond clock, the row has microseconds.
+      "INSERT INTO webhook_deliveries(webhook_id,event,next_attempt_at) SELECT id,$1,now()-interval '1 second' FROM webhooks WHERE name='No-send fixture' RETURNING id",
       [{ type: "alarm.triggered", payload: { id: alarm, machineId: m[0] } }],
     )
   ).rows[0].id;

@@ -169,6 +169,8 @@ router.get(
         mtbfSeconds: failures ? sum("runningSeconds") / failures : null,
         mttrSeconds: failures ? sum("faultSeconds") / failures : null,
         complete: machines.every((m) => m.complete),
+        // A machine without a state signal makes the line's failure count unknown.
+        profiled: machines.every((m) => m.profiled),
       },
     });
   }),

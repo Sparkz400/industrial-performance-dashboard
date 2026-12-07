@@ -568,3 +568,20 @@ describe("reviewed manual state declarations (O10)", () => {
     );
   });
 });
+
+it("matches a state value read through a fractional scale", () => {
+  // The PLC reports state × 10; 3 × 0.1 is 0.30000000000000004 in floating point.
+  const scaled = {
+    ...profile,
+    signals: { ...profile.signals, state: { ...signal("state"), scale: 0.1 } },
+    states: { running: [0.1], idle: [0], fault: [0.2], planned: [0.3] },
+  };
+  expect(
+    stateTimeline(
+      [point(0, 3), point(10, 1)],
+      scaled,
+      start,
+      point(20, 0).timestamp,
+    ).map((interval) => interval.state),
+  ).toEqual(["planned", "running"]);
+});

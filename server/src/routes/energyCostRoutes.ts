@@ -11,7 +11,7 @@ import {
   ValidationError,
 } from "../utils/errors.js";
 import { energyCostEstimate } from "../services/energyCosts.js";
-import { report } from "./productionRoutes.js";
+import { report } from "../services/shiftReport.js";
 const router = Router(),
   id = Joi.object({ id: Joi.number().integer().positive().required() });
 const instant = Joi.string()

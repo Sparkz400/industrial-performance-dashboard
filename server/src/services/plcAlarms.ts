@@ -302,7 +302,11 @@ class PlcAlarmService {
   status(machineId: number) {
     const status = this.observations.get(machineId)?.status;
     return status
-      ? { ...status, pending: this.spool?.count(machineId) ?? 0 }
+      ? {
+          ...status,
+          pending: this.spool?.count(machineId) ?? 0,
+          quarantined: this.spool?.quarantined(machineId) ?? 0,
+        }
       : null;
   }
 }

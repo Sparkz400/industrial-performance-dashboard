@@ -128,20 +128,6 @@ export function stabilizedCondition(
     : active;
 }
 
-export const alarmConditions = [
-  "gt",
-  "gte",
-  "lt",
-  "lte",
-  "eq",
-  "neq",
-  "between",
-  "outside",
-  "range",
-  "rate_of_change",
-  "state_change",
-] as const;
-
 export function evaluateCondition(
   rule: Pick<
     AlertRuleRow,
@@ -250,6 +236,7 @@ async function queueTransition(
 export class AlarmEvaluator extends EventEmitter {
   private rules?: AlertRuleRow[];
   private versions = new Map<number, RuleVersion[]>();
+  private rulesLoadedAt = 0;
 
   async loadRules(): Promise<void> {
     const rules = await alarmRepository.getAllActiveRules();
@@ -274,6 +261,7 @@ export class AlarmEvaluator extends EventEmitter {
         },
       ]);
     this.rules = rules.filter((rule) => rule.plantId == null);
+    this.rulesLoadedAt = Date.now();
   }
   async reloadRules(): Promise<void> {
     await this.loadRules();
@@ -343,7 +331,9 @@ export class AlarmEvaluator extends EventEmitter {
   async evaluate(entry: SpoolEntry): Promise<void> {
     const data = entry.data;
     if (data.machineId == null) return;
-    if (!this.rules) await this.loadRules();
+    // A rule changed through another process (a standby web process) is seen within 5 s.
+    if (!this.rules || Date.now() - this.rulesLoadedAt > 5000)
+      await this.loadRules();
     for (const current of this.rules!) {
       if (
         current.nodeKey !== data.key ||

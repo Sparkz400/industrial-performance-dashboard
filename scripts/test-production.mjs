@@ -1221,7 +1221,7 @@ try {
   await waitFor(
     () => !liveClient.connected,
     "Account deactivation left live stream connected",
-    5000,
+    10000, // sockets recheck their session every 5 s
   );
   assert.equal(
     (

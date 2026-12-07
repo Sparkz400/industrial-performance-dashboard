@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Alert, Button, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
 import type { AlarmReview, AlarmReplayReview } from '@performance-dashboard/shared';
 import { formatNumber, useT } from '@/i18n';

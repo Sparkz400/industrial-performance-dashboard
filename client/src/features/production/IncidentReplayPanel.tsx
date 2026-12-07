@@ -1,5 +1,5 @@
 import { translate as t, useLanguage } from '@/i18n';
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Alert,
   Box,

@@ -21,7 +21,6 @@ export interface OeeConfigInput {
   goodCountNodeKey: string | null;
   rejectCountNodeKey: string | null;
   manualEntryEnabled: boolean;
-  plannedProductionHoursPerDay: number;
 }
 
 export interface ManualEntryInput {
@@ -29,7 +28,6 @@ export interface ManualEntryInput {
   productionCount: number | null;
   goodCount: number | null;
   rejectCount: number | null;
-  plannedDowntimeMinutes: number | null;
   notes: string | null;
   createdBy?: number;
 }
@@ -83,7 +81,6 @@ export const oeeRepository = {
         goodCountNodeKey: input.goodCountNodeKey,
         rejectCountNodeKey: input.rejectCountNodeKey,
         manualEntryEnabled: input.manualEntryEnabled,
-        plannedProductionHoursPerDay: input.plannedProductionHoursPerDay,
       })
       .onConflictDoUpdate({
         target: [oeeConfig.machineId],
@@ -97,7 +94,6 @@ export const oeeRepository = {
           goodCountNodeKey: input.goodCountNodeKey,
           rejectCountNodeKey: input.rejectCountNodeKey,
           manualEntryEnabled: input.manualEntryEnabled,
-          plannedProductionHoursPerDay: input.plannedProductionHoursPerDay,
           updatedAt: new Date(),
         },
       })
@@ -136,7 +132,6 @@ export const oeeRepository = {
         productionCount: input.productionCount,
         goodCount: input.goodCount,
         rejectCount: input.rejectCount,
-        plannedDowntimeMinutes: input.plannedDowntimeMinutes,
         notes: input.notes,
         createdBy: input.createdBy,
       })
@@ -146,7 +141,6 @@ export const oeeRepository = {
           productionCount: input.productionCount,
           goodCount: input.goodCount,
           rejectCount: input.rejectCount,
-          plannedDowntimeMinutes: input.plannedDowntimeMinutes,
           notes: input.notes,
         },
       })

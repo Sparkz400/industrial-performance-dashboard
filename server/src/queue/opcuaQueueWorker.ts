@@ -1,4 +1,5 @@
 import { AsyncMeasurementSpool } from "./asyncMeasurementSpool.js";
+import { refusedRecord } from "./refusedRecord.js";
 import { collectorDiagnostics } from "../services/collectorDiagnostics.js";
 import db from "../database/db.js";
 import { collectorEpochs, opcuaData } from "../database/schema.js";
@@ -14,13 +15,6 @@ import {
 } from "./measurementSpool.js";
 
 export type { OpcuaDataItem } from "./measurementSpool.js";
-
-/** PostgreSQL data (22) or integrity (23) errors: retrying the same record cannot succeed. */
-function refusedRecord(error: unknown): boolean {
-  const code = ((error as { cause?: { code?: unknown } }).cause?.code ??
-    (error as { code?: unknown }).code) as unknown;
-  return typeof code === "string" && /^2[23]/.test(code);
-}
 
 export class OpcuaQueueWorker {
   private spool?: AsyncMeasurementSpool;

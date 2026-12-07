@@ -57,6 +57,7 @@ interface ClientCertificate {
   certificate: string;
   certificatePath: string;
   privateKeyPath: string;
+  validTo: string;
 }
 
 interface SecurityOptionsState {
@@ -436,6 +437,15 @@ const CertificateManagement: React.FC = () => {
             <Paper variant="outlined" sx={{ p: 2, maxHeight: '300px', overflow: 'auto' }}>
               <Typography variant="subtitle2" gutterBottom>
                 Certificate Details
+              </Typography>
+              {Date.parse(clientCert.validTo) - Date.now() < 30 * 86_400_000 && (
+                <Alert severity="warning" sx={{ mb: 1 }}>
+                  This certificate expires soon or has expired. Regenerate it, then trust the new
+                  certificate on every machine and restart the server.
+                </Alert>
+              )}
+              <Typography variant="body2" gutterBottom>
+                Expires {new Date(clientCert.validTo).toLocaleString()}
               </Typography>
               <Typography
                 variant="body2"

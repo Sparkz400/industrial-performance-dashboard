@@ -1,6 +1,6 @@
 import { translate as t, useLanguage } from '@/i18n';
 import LiveState from './LiveState';
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Alert,
   Box,

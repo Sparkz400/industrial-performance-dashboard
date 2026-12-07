@@ -38,6 +38,8 @@ const evaluationChains = new Map<string, Promise<void>>();
 function requiredSamples(method: string, windowSize: number): number {
   if (method === "zscore") return 1;
   if (method === "std_bands") return 8;
+  // The newest value is judged against a full window of earlier ones.
+  if (method === "moving_avg") return windowSize + 1;
   return windowSize;
 }
 
@@ -357,7 +359,7 @@ async function evaluateAgainstProfile(
   const buffer = await pushValue(
     `${profile.id}:${machineId ?? "legacy"}:${nodeKey}`,
     { value, at },
-    Math.max(windowSize, 8),
+    Math.max(windowSize + 1, 8),
     machineId,
     nodeKey,
   );
@@ -399,10 +401,8 @@ async function evaluateAgainstProfile(
       alertType = result.alertType;
       threshold =
         result.alertType === "ucl_breach"
-          ? result.movingAverage +
-            (profile.sensitivity ?? 3.0) * result.deviation
-          : result.movingAverage -
-            (profile.sensitivity ?? 3.0) * result.deviation;
+          ? result.movingAverage + (profile.sensitivity ?? 3.0) * result.stddev
+          : result.movingAverage - (profile.sensitivity ?? 3.0) * result.stddev;
       break;
     }
 

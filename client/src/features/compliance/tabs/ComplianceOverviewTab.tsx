@@ -22,7 +22,8 @@ import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import { useComplianceStats } from '../hooks/useComplianceQueries';
 import { format } from 'date-fns';
 
-const getCoverageColor = (value: number): 'success' | 'warning' | 'error' => {
+const getCoverageColor = (value: number | null): 'success' | 'warning' | 'error' | 'info' => {
+  if (value === null) return 'info';
   if (value >= 90) return 'success';
   if (value >= 70) return 'warning';
   return 'error';
@@ -132,11 +133,13 @@ const ComplianceOverviewTab: React.FC = () => {
               }}
             />
             <CardContent sx={{ pt: 0 }}>
-              <Typography variant="h4">{stats.signatureCoverage}%</Typography>
+              <Typography variant="h4">
+                {stats.signatureCoverage === null ? 'Unknown' : `${stats.signatureCoverage}%`}
+              </Typography>
               <LinearProgress
                 aria-label="Signature coverage"
                 variant="determinate"
-                value={stats.signatureCoverage}
+                value={stats.signatureCoverage ?? 0}
                 color={signatureCoverageColor}
                 sx={{ mt: 1, height: 8, borderRadius: 4 }}
               />
@@ -154,11 +157,13 @@ const ComplianceOverviewTab: React.FC = () => {
               }}
             />
             <CardContent sx={{ pt: 0 }}>
-              <Typography variant="h4">{stats.reasonCoverage}%</Typography>
+              <Typography variant="h4">
+                {stats.reasonCoverage === null ? 'Unknown' : `${stats.reasonCoverage}%`}
+              </Typography>
               <LinearProgress
                 aria-label="Reason coverage"
                 variant="determinate"
-                value={stats.reasonCoverage}
+                value={stats.reasonCoverage ?? 0}
                 color={reasonCoverageColor}
                 sx={{ mt: 1, height: 8, borderRadius: 4 }}
               />

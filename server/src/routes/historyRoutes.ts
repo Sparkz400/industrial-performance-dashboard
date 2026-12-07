@@ -33,8 +33,12 @@ router.get(
     }),
   ),
   asyncHandler(async (req, res) => {
-    const start = new Date(String(req.query.start)),
-      end = new Date(String(req.query.end));
+    const end = new Date(String(req.query.end));
+    // Buckets are whole UTC hours: one that starts before `start` still overlaps the window.
+    const start = new Date(
+      Math.floor(new Date(String(req.query.start)).getTime() / 3_600_000) *
+        3_600_000,
+    );
     if (end <= start || end.getTime() - start.getTime() > 366 * 86400000)
       throw new ValidationError("Choose up to 366 days");
     res.json(

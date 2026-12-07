@@ -98,7 +98,7 @@ sends nothing.
 | Measurements | Never deleted automatically. An administrator saves a policy, reviews an exact preview and applies it (now or scheduled within the preview's hour). Shift, batch and active-maintenance evidence is protected; removed rows keep hourly summaries, state seconds and counter increments ([history](DAILY_OPERATIONS.md#history-storage-and-retention)). | `retention.policy.saved`, `retention.preview.created`, `retention.scheduled`, `retention.applied` with the removed count; a scheduled run names the administrator who scheduled it |
 | Report PDFs | Kept unless `REPORT_RETENTION_DAYS` is set; then older files are removed and the history row keeps `fileRemovedAt` | `retention.report_files.removed` with the report IDs |
 | Sessions | Expire after two hours; pruned every 15 minutes | no |
-| Storage observations, retention preview rows | Removed after two days and one hour respectively | no |
+| Storage observations, retention preview rows | Removed after two days; preview rows after one hour unless a removal started or is scheduled | no |
 | Lot links, downtime reasons, measurement corrections, report revisions, maintenance history and attachments, job inspections, improvement actions | Never edited or deleted; corrections are appended | the correction record itself |
 | Configuration (annotations, alarm and alert rules, notification channels, custom widgets, digital twins, SPC profiles, report templates and schedules, outbound destinations) | Deleted on request | `*.deleted` / `*.created` / `*.updated` with the actor |
 | Users | No delete; deactivation through the account form | `user.updated` with previous and new values |

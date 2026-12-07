@@ -40,10 +40,11 @@ export const useNotificationStore = create<NotificationState>((set) => ({
       id: 'notif-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
       read: false,
     };
-    set((state) => ({
-      notifications: [newNotification, ...state.notifications].slice(0, 100),
-      unreadCount: state.unreadCount + 1,
-    }));
+    set((state) => {
+      const notifications = [newNotification, ...state.notifications].slice(0, 100);
+      // Count from the kept list: a dropped unread item must not stay in the badge.
+      return { notifications, unreadCount: notifications.filter((n) => !n.read).length };
+    });
   },
 
   markAsRead: (id) => {

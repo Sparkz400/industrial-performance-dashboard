@@ -17,13 +17,7 @@ import WidgetSkeleton from '@/shared/components/loading/WidgetSkeleton';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutlined';
 import { SEVERITY_LEVELS, ALARM_STATUS } from './useAlarmData';
 import type { Alarm, SeverityLevel, AlarmStatus } from './useAlarmData';
-
-// Format ISO date to readable format
-const formatDate = (isoDate: string | undefined): string => {
-  if (!isoDate) return '-';
-  const date = new Date(isoDate);
-  return date.toLocaleString();
-};
+import { formatDateTime } from '@/i18n';
 
 // Get appropriate severity color
 const getSeverityColor = (severity: SeverityLevel): 'error' | 'warning' | 'info' => {
@@ -58,6 +52,7 @@ interface AlarmDashboardWidgetViewProps {
   loading: boolean;
   error: string | null;
   onAcknowledge: (id: number) => void;
+  initialRowsPerPage?: number;
 }
 
 const AlarmDashboardWidgetView = memo(function AlarmDashboardWidgetView({
@@ -65,9 +60,10 @@ const AlarmDashboardWidgetView = memo(function AlarmDashboardWidgetView({
   loading,
   error,
   onAcknowledge,
+  initialRowsPerPage = 5,
 }: AlarmDashboardWidgetViewProps) {
   const [page, setPage] = useState<number>(0);
-  const [rowsPerPage, setRowsPerPage] = useState<number>(5);
+  const [rowsPerPage, setRowsPerPage] = useState<number>(initialRowsPerPage);
 
   const handleChangePage = useCallback((_event: unknown, newPage: number) => {
     setPage(newPage);
@@ -113,7 +109,7 @@ const AlarmDashboardWidgetView = memo(function AlarmDashboardWidgetView({
           <TableBody>
             {alarms.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage).map((alarm) => (
               <TableRow key={alarm.id}>
-                <TableCell>{formatDate(alarm.createdAt ?? undefined)}</TableCell>
+                <TableCell>{alarm.createdAt ? formatDateTime(alarm.createdAt) : '-'}</TableCell>
                 <TableCell>
                   <Chip
                     label={alarm.severity ?? 'unknown'}
@@ -152,7 +148,7 @@ const AlarmDashboardWidgetView = memo(function AlarmDashboardWidgetView({
       </TableContainer>
 
       <TablePagination
-        rowsPerPageOptions={[5, 10, 25]}
+        rowsPerPageOptions={[5, 10, 15, 20, 25]}
         component="div"
         count={alarms.length}
         rowsPerPage={rowsPerPage}
