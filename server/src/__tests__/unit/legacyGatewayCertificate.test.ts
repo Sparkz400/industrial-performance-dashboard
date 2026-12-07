@@ -92,9 +92,16 @@ describe("legacy gateway certificate renewal", () => {
         endpointMustExist: false,
         connectionStrategy: { maxRetry: 0 },
       });
-      await client.connect(
-        `opc.tcp://localhost:${input.opcuaPort}/UA/LegacyGateway`,
-      );
+      try {
+        await client.connect(
+          `opc.tcp://localhost:${input.opcuaPort}/UA/LegacyGateway`,
+        );
+      } catch (error) {
+        // A failed client keeps its hold on clientPki until disconnect, which would
+        // leave the PKI's file watchers open when the directory is removed.
+        await client.disconnect();
+        throw error;
+      }
       return client;
     };
 
