@@ -26,7 +26,8 @@ LABEL org.opencontainers.image.revision=$SOURCE_REVISION
 WORKDIR /app
 # An edge reports this revision to its central installation (E04 staged upgrades).
 ENV NODE_ENV=production SOURCE_REVISION=$SOURCE_REVISION
-RUN apk upgrade --no-cache && apk add --no-cache nodejs-24 ca-certificates tzdata \
+# wolfi-base pins exact versions in its world file, which turns `apk upgrade` into a no-op.
+RUN sed -i 's/=.*//' /etc/apk/world && apk upgrade --no-cache && apk add --no-cache nodejs-24 ca-certificates tzdata \
     && addgroup -g 1000 node && adduser -D -u 1000 -G node node
 COPY --from=dependencies /app/node_modules node_modules
 COPY --from=dependencies /app/package.json package.json
