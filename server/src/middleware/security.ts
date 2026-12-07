@@ -4,22 +4,32 @@ import { createHash } from "node:crypto";
 import config from "../config/config.js";
 import { PostgresRateLimitStore } from "./postgresRateLimitStore.js";
 
-/** Failures count per account and address: one device must not lock the account everywhere. */
-export function loginAccountKey(
+const accountKey = (
   req: Pick<Request, "path" | "ip" | "body"> & {
     session?: { userId?: number };
   },
-): string {
+  perAddress: boolean,
+): string => {
+  const account =
+    req.path === "/change-password" && req.session?.userId
+      ? `user:${req.session.userId}`
+      : `login:${String(req.body?.username ?? "")
+          .trim()
+          .toLowerCase()}`;
   return createHash("sha256")
     .update(
-      req.path === "/change-password" && req.session?.userId
-        ? `user:${req.session.userId}`
-        : `login:${String(req.body?.username ?? "")
-            .trim()
-            .toLowerCase()}:${ipKeyGenerator(req.ip ?? "")}`,
+      perAddress && account.startsWith("login:")
+        ? `${account}:${ipKeyGenerator(req.ip ?? "")}`
+        : account,
     )
     .digest("hex");
-}
+};
+/** Failures count per account and address: one device must not lock the account everywhere. */
+export const loginAccountKey = (req: Parameters<typeof accountKey>[0]) =>
+  accountKey(req, true);
+/** Failures per account over all addresses: a higher cap that still stops guessing spread over many devices. */
+export const loginAccountTotalKey = (req: Parameters<typeof accountKey>[0]) =>
+  accountKey(req, false);
 
 export const credentialRateLimit = [
   rateLimit({
@@ -44,6 +54,16 @@ export const credentialRateLimit = [
     max: 10,
     store: new PostgresRateLimitStore("login-account"),
     keyGenerator: loginAccountKey,
+    skipSuccessfulRequests: true,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { error: "Too many sign-in attempts. Try again later." },
+  }),
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 100,
+    store: new PostgresRateLimitStore("login-account-total"),
+    keyGenerator: loginAccountTotalKey,
     skipSuccessfulRequests: true,
     standardHeaders: true,
     legacyHeaders: false,
