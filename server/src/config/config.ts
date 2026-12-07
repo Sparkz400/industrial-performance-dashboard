@@ -227,11 +227,6 @@ const envVarsSchema = Joi.object({
     .min(100)
     .default(10000)
     .description("Queue size warning threshold"),
-  MAX_QUEUE_SIZE: Joi.number()
-    .integer()
-    .min(1000)
-    .default(100000)
-    .description("Maximum OPC UA data queue size"),
 
   // Security
   RATE_LIMIT_WINDOW_MS: Joi.number()
@@ -401,7 +396,6 @@ export interface AppConfig {
   STORAGE_RUNWAY_ALERT_DAYS: number;
   OPCUA_QUEUE_DELAY: number;
   OPCUA_QUEUE_WARN_THRESHOLD: number;
-  MAX_QUEUE_SIZE: number;
   RATE_LIMIT_WINDOW_MS: number;
   RATE_LIMIT_MAX_REQUESTS: number;
   SESSION_SECRET: string;
@@ -428,6 +422,3 @@ export interface AppConfig {
 // Export the validated and coerced configuration object
 const config: AppConfig = envVars as AppConfig;
 export default config;
-
-// Re-export MAX_QUEUE_SIZE for queue.ts
-export const MAX_QUEUE_SIZE: number = (envVars as AppConfig).MAX_QUEUE_SIZE;

@@ -83,18 +83,6 @@ export function useRecipes(filters: RecipeFilters = {}) {
 
 /**
  *
- * @param id
- */
-export function useRecipe(id: number) {
-  return useQuery({
-    queryKey: recipeKeys.detail(id),
-    queryFn: () => api.get(API_ENDPOINTS.recipes.byId(id)) as Promise<Recipe>,
-    enabled: id > 0,
-  });
-}
-
-/**
- *
  */
 export function useCreateRecipe() {
   const queryClient = useQueryClient();

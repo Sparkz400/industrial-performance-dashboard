@@ -141,9 +141,19 @@ const ComplianceReportsTab: React.FC = () => {
                   Signature Coverage:
                 </Typography>
                 <Chip
-                  label={`${Number(report.signatureCoverage).toFixed(1)}%`}
+                  label={
+                    report.signatureCoverage === null
+                      ? 'Unknown (no records)'
+                      : `${Number(report.signatureCoverage).toFixed(1)}%`
+                  }
                   size="small"
-                  color={Number(report.signatureCoverage) >= 80 ? 'success' : 'warning'}
+                  color={
+                    report.signatureCoverage === null
+                      ? 'default'
+                      : Number(report.signatureCoverage) >= 80
+                        ? 'success'
+                        : 'warning'
+                  }
                 />
               </Stack>
             )}
@@ -164,9 +174,19 @@ const ComplianceReportsTab: React.FC = () => {
                   Reason Coverage:
                 </Typography>
                 <Chip
-                  label={`${Number(report.reasonCoverage).toFixed(1)}%`}
+                  label={
+                    report.reasonCoverage === null
+                      ? 'Unknown (no records)'
+                      : `${Number(report.reasonCoverage).toFixed(1)}%`
+                  }
                   size="small"
-                  color={Number(report.reasonCoverage) >= 80 ? 'success' : 'warning'}
+                  color={
+                    report.reasonCoverage === null
+                      ? 'default'
+                      : Number(report.reasonCoverage) >= 80
+                        ? 'success'
+                        : 'warning'
+                  }
                 />
               </Stack>
             )}
@@ -298,7 +318,11 @@ const ComplianceReportsTab: React.FC = () => {
             select
             label="Format"
             value={format}
-            onChange={(e) => setFormat(e.target.value as 'csv' | 'json')}
+            onChange={(e) => {
+              // A shown report belongs to the format it was generated in.
+              setGeneratedReport(null);
+              setFormat(e.target.value as 'csv' | 'json');
+            }}
             size="small"
             sx={{ minWidth: 120 }}
           >

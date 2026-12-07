@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, renameSync } from "node:fs";
 import { resolve } from "node:path";
 import { X509Certificate } from "node:crypto";
 import * as opcua from "node-opcua";
@@ -7,6 +7,8 @@ import {
   readRegisters,
   validateGatewayConfig,
 } from "./modbusRead.js";
+
+const RENEW_BEFORE_MS = 30 * 86_400_000;
 
 /** A co-located, encrypted OPC UA view of one explicitly configured register block. */
 export async function startLegacyGateway(input: unknown) {
@@ -31,12 +33,23 @@ export async function startLegacyGateway(input: unknown) {
       "Gateway private key is missing; restore its backup instead of replacing the identity",
     );
   const applicationUri = `urn:performance-dashboard:gateway:${config.name}`;
+  const users = new opcua.OPCUACertificateManager({
+    rootFolder: resolve(config.pkiDirectory, "users"),
+    automaticallyAcceptUnknownCertificate: false,
+  });
   let server: opcua.OPCUAServer | undefined;
   try {
     await pki.initialize();
-    if (!existsSync(certificateFile))
+    // Renew with the same key before expiry; the dashboard must trust the new certificate again.
+    const renewed =
+      existsSync(certificateFile) &&
+      Date.parse(new X509Certificate(readFileSync(certificateFile)).validTo) -
+        Date.now() <
+        RENEW_BEFORE_MS;
+    if (renewed || !existsSync(certificateFile)) {
+      const next = `${certificateFile}.new`;
       await pki.createSelfSignedCertificate({
-        outputFile: certificateFile,
+        outputFile: next,
         applicationUri,
         subject: `/CN=${config.name}`,
         dns: ["localhost"],
@@ -44,6 +57,8 @@ export async function startLegacyGateway(input: unknown) {
         startDate: new Date(Date.now() - 60000),
         validity: 365,
       });
+      renameSync(next, certificateFile);
+    }
     await pki.trustCertificate(trustedClient.raw);
     server = new opcua.OPCUAServer({
       port: config.opcuaPort,
@@ -55,10 +70,7 @@ export async function startLegacyGateway(input: unknown) {
       securityPolicies: [opcua.SecurityPolicy.Basic256Sha256],
       allowAnonymous: true,
       serverCertificateManager: pki,
-      userCertificateManager: new opcua.OPCUACertificateManager({
-        rootFolder: resolve(config.pkiDirectory, "users"),
-        automaticallyAcceptUnknownCertificate: false,
-      }),
+      userCertificateManager: users,
       certificateFile,
       privateKeyFile: pki.privateKey,
       serverInfo: { applicationUri },
@@ -140,11 +152,17 @@ export async function startLegacyGateway(input: unknown) {
       config,
       server,
       certificateFile,
+      certificateRenewed: renewed,
+      certificateValidTo: new X509Certificate(readFileSync(certificateFile))
+        .validTo,
       stop: () => {
         if (!stopping) {
           stopped = true;
           clearTimeout(timer);
-          stopping = pending.then(() => server!.shutdown(0));
+          // Shutdown does not wait for the user PKI's file watchers to close.
+          stopping = pending
+            .then(() => server!.shutdown(0))
+            .then(() => users.dispose());
         }
         return stopping;
       },
@@ -152,6 +170,7 @@ export async function startLegacyGateway(input: unknown) {
   } catch (error) {
     if (server) await server.shutdown(0).catch(() => {});
     else await pki.dispose();
+    await users.dispose().catch(() => {});
     throw error;
   }
 }

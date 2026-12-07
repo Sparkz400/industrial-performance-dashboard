@@ -1,7 +1,6 @@
 import { and, eq, gte, lte, asc, sql, inArray } from "drizzle-orm";
 import { getReadDb } from "../database/db.js";
 import { opcuaData, nodeMappings } from "../database/schema.js";
-import logger from "../utils/logger.js";
 import { ValidationError } from "../utils/errors.js";
 import type {
   GetTrendingDataResponse,
@@ -28,7 +27,6 @@ export type TrendingResult = GetTrendingDataResponse;
 // ---------------------------------------------------------------------------
 
 const MAX_POINTS_PER_SERIES = 2000;
-const MIN_AUTO_BUCKET_SECONDS = 60;
 
 export function validateWindow(
   params: TrendingQueryParams,
@@ -63,22 +61,6 @@ export function validateWindow(
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
-
-function computeBucketSeconds(
-  startDate: Date,
-  endDate: Date,
-  explicitBucket?: number,
-): number | null {
-  if (explicitBucket != null && explicitBucket > 0) return explicitBucket;
-
-  const rangeMs = endDate.getTime() - startDate.getTime();
-  const rangeHours = rangeMs / (1000 * 60 * 60);
-
-  if (rangeHours <= 24) return null; // raw data
-
-  const bucket = Math.max(Math.round(rangeHours * 3), MIN_AUTO_BUCKET_SECONDS);
-  return bucket;
-}
 
 function aggregationExpression(
   aggregation: TrendingQueryParams["aggregation"],

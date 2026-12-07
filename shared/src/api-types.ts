@@ -7,64 +7,17 @@ import type {
   Dashboard,
   Widget,
   LayoutItem,
-  Alarm,
-  AlarmRule,
-  Annotation,
-  AggregateDataPoint,
   AuditLogEntry,
   Webhook,
   ShareToken,
-  CustomWidgetManifest,
   CustomWidgetRegistration,
-  // Compliance
-  ComplianceAuditEntry,
-  DashboardVersion,
-  VersionDiff,
-  // SPC
-  SpcProfile,
-  SpcAlert,
-  SpcChartData,
-  // Recipe / Batch
   RecipeParameter,
-  Recipe,
-  Batch,
-  BatchSummary,
-  BatchDataSeries,
-  // Digital Twin
   TwinElementMapping,
-  DigitalTwinTemplate,
   TwinNodeBinding,
-  DigitalTwinInstance,
-  TwinLiveData,
-  // Edge Gateway
-  EdgeSyncStatus,
-  EdgeConfig,
-  // Multi-plant
-  Plant,
-  PlantMembership,
-  // OEE
-  OeeConfig,
-  OeeManualEntry,
-  OeeResult,
-  // Alerting Engine
-  AlertRule,
-  AlertHistoryEntry,
-  NotificationChannel,
-  // Reports
-  ReportTemplate,
-  ReportSchedule,
-  ReportHistoryEntry,
   // Trending
   TrendingSeries,
 } from "./domain-types.js";
-import type {
-  HealthStatus,
-  UserRole,
-  AlarmSeverity,
-  AlarmStatus,
-  AlarmCondition,
-  AggregateResolution,
-} from "./enums.js";
+import type { HealthStatus, UserRole } from "./enums.js";
 
 // ===== Generic API Response Wrappers =====
 
@@ -409,12 +362,6 @@ export interface NodeDataPoint {
   value: number | null;
 }
 
-// ===== Compliance API =====
-
-export interface VerifySignatureRequest {
-  password: string;
-}
-
 // ===== SPC API =====
 
 export interface CreateSpcProfileRequest {
@@ -452,9 +399,6 @@ export interface CreateBatchRequest {
   machineId: number;
   notes?: string;
   metadata?: Record<string, unknown>;
-}
-export interface CompareBatchesRequest {
-  batchIds: number[];
 }
 
 // ===== Digital Twin API =====

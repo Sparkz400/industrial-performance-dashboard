@@ -83,22 +83,16 @@ export const API_ENDPOINTS = {
     current: (machineId: number) => `${API_BASE_URL}/oee/${machineId}`,
     history: (machineId: number) => `${API_BASE_URL}/oee/${machineId}/history`,
     manualEntry: (machineId: number) => `${API_BASE_URL}/oee/${machineId}/manual-entry`,
-    manualEntries: (machineId: number) => `${API_BASE_URL}/oee/${machineId}/manual-entries`,
   },
   alerts: {
     rules: `${API_BASE_URL}/alerts/rules`,
     ruleById: (id: number) => `${API_BASE_URL}/alerts/rules/${id}`,
     history: `${API_BASE_URL}/alerts/history`,
-    historyById: (id: number) => `${API_BASE_URL}/alerts/history/${id}`,
     acknowledge: (id: number) => `${API_BASE_URL}/alerts/history/${id}/acknowledge`,
-    resolve: (id: number) => `${API_BASE_URL}/alerts/history/${id}/resolve`,
-    channels: `${API_BASE_URL}/alerts/channels`,
-    channelById: (id: number) => `${API_BASE_URL}/alerts/channels/${id}`,
   },
   alarms: {
     base: `${API_BASE_URL}/alarms`,
     acknowledge: (id: number) => `${API_BASE_URL}/alarms/${id}/acknowledge`,
-    clear: (id: number) => `${API_BASE_URL}/alarms/${id}/clear`,
   },
   annotations: `${API_BASE_URL}/annotations`,
   nodeData: `${API_BASE_URL}/node-data`,
@@ -120,7 +114,6 @@ export const API_ENDPOINTS = {
   // Tier 2: Premium Features
   compliance: {
     logs: `${API_BASE_URL}/compliance`,
-    verifySignature: `${API_BASE_URL}/compliance/verify-signature`,
     integrityCheck: `${API_BASE_URL}/compliance/integrity-check`,
     export: `${API_BASE_URL}/compliance/export`,
     stats: `${API_BASE_URL}/compliance/stats`,
@@ -128,8 +121,6 @@ export const API_ENDPOINTS = {
     generateReport: `${API_BASE_URL}/compliance/reports/generate`,
     dashboardVersions: (dashboardId: string) =>
       `${API_BASE_URL}/compliance/dashboards/${dashboardId}/versions`,
-    dashboardVersion: (dashboardId: string, version: number) =>
-      `${API_BASE_URL}/compliance/dashboards/${dashboardId}/versions/${version}`,
     dashboardDiff: (dashboardId: string) =>
       `${API_BASE_URL}/compliance/dashboards/${dashboardId}/diff`,
     restoreVersion: (dashboardId: string, version: number) =>
@@ -156,7 +147,6 @@ export const API_ENDPOINTS = {
     complete: (id: number) => `${API_BASE_URL}/batches/${id}/complete`,
     abort: (id: number) => `${API_BASE_URL}/batches/${id}/abort`,
     data: (id: number) => `${API_BASE_URL}/batches/${id}/data`,
-    compare: `${API_BASE_URL}/batches/compare`,
     active: `${API_BASE_URL}/batches/active`,
   },
   digitalTwins: {
@@ -164,7 +154,6 @@ export const API_ENDPOINTS = {
     templateById: (id: number) => `${API_BASE_URL}/digital-twins/templates/${id}`,
     instances: `${API_BASE_URL}/digital-twins/instances`,
     instanceById: (id: number) => `${API_BASE_URL}/digital-twins/instances/${id}`,
-    elementHistory: (id: number) => `${API_BASE_URL}/digital-twins/instances/${id}/element-history`,
   },
 } as const;
 

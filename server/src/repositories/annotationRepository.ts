@@ -1,4 +1,4 @@
-import { eq, and } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import db, { getReadDb } from "../database/db.js";
 import { annotations } from "../database/schema.js";
 

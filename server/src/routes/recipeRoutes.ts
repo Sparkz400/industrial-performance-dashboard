@@ -8,7 +8,7 @@ import {
 import { asyncHandler } from "../middleware/errorHandler.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 import { recipeService } from "../services/recipeService.js";
-import { auditLogService, getAuditActor } from "../services/auditLogService.js";
+import { getAuditActor } from "../services/auditLogService.js";
 
 const router = express.Router();
 

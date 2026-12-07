@@ -7,7 +7,7 @@ import logger from "../utils/logger.js";
 import statusManager from "../utils/status.js";
 import StatusConstants from "../utils/statusConstants.js";
 import DatabaseQueryMonitor from "./queryMonitor.js";
-import { installQueryScope } from "./queryScope.js";
+import { bindPoolContext, installQueryScope } from "./queryScope.js";
 import { databaseTls } from "./tls.js";
 
 const { Pool } = pg;
@@ -133,6 +133,7 @@ class DatabaseManager {
     poolConfig: pg.PoolConfig,
   ): MonitoredPool {
     const pool = new Pool(poolConfig);
+    bindPoolContext(pool);
     const rawQuery = pool.query.bind(pool);
     const poolState: MonitoredPool = {
       name,

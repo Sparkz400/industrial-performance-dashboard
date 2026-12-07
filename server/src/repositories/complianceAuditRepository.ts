@@ -1,5 +1,17 @@
 import crypto from "node:crypto";
-import { and, asc, desc, eq, gte, ilike, lt, lte, or, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  gt,
+  gte,
+  ilike,
+  lt,
+  lte,
+  or,
+  sql,
+} from "drizzle-orm";
 
 import db from "../database/db.js";
 import { complianceAuditLogs } from "../database/schema.js";
@@ -100,7 +112,11 @@ function computeChecksum(
 }
 
 export const complianceAuditRepository = {
-  async create(input: ComplianceAuditRecordInput) {
+  /** Appends to the chain; given a transaction, the record commits with it. */
+  async create(
+    input: ComplianceAuditRecordInput,
+    database: Pick<typeof db, "transaction"> = db,
+  ) {
     const record: ChainedRecord = {
       action: input.action,
       entityType: input.entityType,
@@ -117,7 +133,7 @@ export const complianceAuditRepository = {
       snapshotBefore: input.snapshotBefore ?? null,
       snapshotAfter: input.snapshotAfter ?? null,
     };
-    return db.transaction(async (tx) => {
+    return database.transaction(async (tx) => {
       // One writer at a time, so every record links to the one committed before it.
       await tx.execute(
         sql`SELECT pg_advisory_xact_lock(hashtext('compliance-audit-chain'))`,
@@ -194,18 +210,6 @@ export const complianceAuditRepository = {
     fromId?: number,
     toId?: number,
   ): Promise<IntegrityCheckResult> {
-    const conditions = [
-      fromId !== undefined ? gte(complianceAuditLogs.id, fromId) : undefined,
-      toId !== undefined ? lte(complianceAuditLogs.id, toId) : undefined,
-    ].filter((c) => c !== undefined);
-
-    const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
-
-    const baseQuery = db.select().from(complianceAuditLogs);
-    const rows = whereClause
-      ? await baseQuery.where(whereClause).orderBy(asc(complianceAuditLogs.id))
-      : await baseQuery.orderBy(asc(complianceAuditLogs.id));
-
     // A range starts from the record before it, so a deleted first record is still found.
     let previous =
       fromId === undefined
@@ -218,65 +222,83 @@ export const complianceAuditRepository = {
               .orderBy(desc(complianceAuditLogs.id))
               .limit(1)
           )[0]?.checksum ?? null);
+    let checkedRecords = 0;
+    let after = fromId === undefined ? 0 : fromId - 1;
     const broken = (id: number, brokenReason: "checksum" | "link") => ({
       valid: false,
-      checkedRecords: rows.length,
+      checkedRecords,
       firstBrokenId: id,
       brokenReason,
-      lastChecksum: rows.at(-1)!.checksum,
+      lastChecksum: previous,
     });
-
-    for (const row of rows) {
-      if (row.previousChecksum !== previous) return broken(row.id, "link");
-      const createdAt = (row.createdAt as Date).toISOString();
-      const expected =
-        row.checksumVersion >= 2
-          ? checksumV2(
-              {
-                action: row.action,
-                entityType: row.entityType,
-                entityId: row.entityId,
-                entityName: row.entityName,
-                message: row.message,
-                metadata: (row.metadata ?? {}) as Record<string, unknown>,
-                userId: row.userId,
-                username: row.username,
-                userRole: row.userRole,
-                ipAddress: row.ipAddress,
-                reasonForChange: row.reasonForChange,
-                electronicSignature: row.electronicSignature as Record<
-                  string,
-                  unknown
-                > | null,
-                snapshotBefore: row.snapshotBefore as Record<
-                  string,
-                  unknown
-                > | null,
-                snapshotAfter: row.snapshotAfter as Record<
-                  string,
-                  unknown
-                > | null,
-              },
-              createdAt,
-              row.previousChecksum,
-            )
-          : computeChecksum(
-              row.action,
-              row.entityType,
-              row.entityId,
-              row.message,
-              row.metadata as Record<string, unknown> | undefined,
-              row.userId,
-              createdAt,
-              row.previousChecksum,
-            );
-      if (expected !== row.checksum) return broken(row.id, "checksum");
-      previous = row.checksum;
+    // Batches keep memory flat however long the chain grows.
+    for (;;) {
+      const rows = await db
+        .select()
+        .from(complianceAuditLogs)
+        .where(
+          and(
+            gt(complianceAuditLogs.id, after),
+            toId !== undefined ? lte(complianceAuditLogs.id, toId) : undefined,
+          ),
+        )
+        .orderBy(asc(complianceAuditLogs.id))
+        .limit(1000);
+      if (!rows.length) break;
+      for (const row of rows) {
+        checkedRecords++;
+        if (row.previousChecksum !== previous) return broken(row.id, "link");
+        const createdAt = (row.createdAt as Date).toISOString();
+        const expected =
+          row.checksumVersion >= 2
+            ? checksumV2(
+                {
+                  action: row.action,
+                  entityType: row.entityType,
+                  entityId: row.entityId,
+                  entityName: row.entityName,
+                  message: row.message,
+                  metadata: (row.metadata ?? {}) as Record<string, unknown>,
+                  userId: row.userId,
+                  username: row.username,
+                  userRole: row.userRole,
+                  ipAddress: row.ipAddress,
+                  reasonForChange: row.reasonForChange,
+                  electronicSignature: row.electronicSignature as Record<
+                    string,
+                    unknown
+                  > | null,
+                  snapshotBefore: row.snapshotBefore as Record<
+                    string,
+                    unknown
+                  > | null,
+                  snapshotAfter: row.snapshotAfter as Record<
+                    string,
+                    unknown
+                  > | null,
+                },
+                createdAt,
+                row.previousChecksum,
+              )
+            : computeChecksum(
+                row.action,
+                row.entityType,
+                row.entityId,
+                row.message,
+                row.metadata as Record<string, unknown> | undefined,
+                row.userId,
+                createdAt,
+                row.previousChecksum,
+              );
+        if (expected !== row.checksum) return broken(row.id, "checksum");
+        previous = row.checksum;
+      }
+      after = rows.at(-1)!.id;
     }
 
     return {
       valid: true,
-      checkedRecords: rows.length,
+      checkedRecords,
       firstBrokenId: null,
       brokenReason: null,
       lastChecksum: previous,

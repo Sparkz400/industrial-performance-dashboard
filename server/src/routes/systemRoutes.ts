@@ -1,6 +1,5 @@
 import express, { type Request, type Response } from "express";
 import os from "os";
-import logger from "../utils/logger.js";
 import connectionTracker from "../utils/connectionTracker.js";
 import { asyncHandler } from "../middleware/errorHandler.js";
 

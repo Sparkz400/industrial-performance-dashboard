@@ -1,4 +1,3 @@
-import React from 'react';
 import { Box, MenuItem, Tab, Tabs, TextField } from '@mui/material';
 
 /**

@@ -1,5 +1,5 @@
 import { useLanguage } from '@/i18n';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   Alert,
   Button,
@@ -612,6 +612,7 @@ function Inspection({
               setNote('');
               setChecks(new Map());
               setStop('');
+              setIncident('');
               setTrend({ start: '', end: '', keys: '' });
               setServiced(false);
               setRequestId(crypto.randomUUID());

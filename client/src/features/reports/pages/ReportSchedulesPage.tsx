@@ -35,6 +35,7 @@ import PageSkeleton from '@/shared/components/loading/PageSkeleton';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { API_ENDPOINTS } from '@/config/config';
 import protectedFetch from '@/utils/protectedFetch';
+import { formatDateTime } from '@/i18n';
 import { useMachineStore } from '@/stores/useMachineStore';
 import type { SelectChangeEvent } from '@mui/material';
 
@@ -104,11 +105,6 @@ const getStatusColor = (status: string | null): 'success' | 'error' | 'warning' 
     default:
       return 'default';
   }
-};
-
-const formatDate = (isoDate: string | null): string => {
-  if (!isoDate) return '-';
-  return new Date(isoDate).toLocaleString();
 };
 
 const fetchSchedules = async (): Promise<ReportSchedule[]> => {
@@ -417,7 +413,9 @@ const ReportSchedulesPage: React.FC = () => {
                       </Typography>
                     )}
                   </TableCell>
-                  <TableCell>{formatDate(schedule.nextRunAt)}</TableCell>
+                  <TableCell>
+                    {schedule.nextRunAt ? formatDateTime(schedule.nextRunAt) : '-'}
+                  </TableCell>
                   <TableCell>
                     {schedule.lastRunStatus ? (
                       <Chip

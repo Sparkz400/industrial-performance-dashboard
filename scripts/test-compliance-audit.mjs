@@ -124,6 +124,105 @@ await dailyFixture(async ({ pool, call, actors, frontend, expect, password }) =>
   assert.equal(signed.reason_for_change, "Owned signature check");
   assert.equal((await check()).valid, true);
 
+  // Versions: every save is a version; a restore saves a new one and records both states.
+  const versions = async () =>
+    (
+      await call(
+        "admin",
+        "GET",
+        "/api/v1/compliance/dashboards/compliance-fixture/versions",
+      )
+    ).json();
+  const [latest] = await versions();
+  assert.equal(latest.changeDescription, "Owned signature check");
+  const widened = await call("admin", "POST", "/api/v1/dashboards/compliance-fixture", {
+    name: "Compliance fixture",
+    widgets: [{ id: "w1", type: "text", title: "Added" }],
+    layout: [{ i: "w1", x: 0, y: 0, w: 2, h: 2 }],
+  });
+  assert.equal(widened.status(), 200);
+  const diff = await (
+    await call(
+      "admin",
+      "GET",
+      `/api/v1/compliance/dashboards/compliance-fixture/diff?versionA=${latest.version}&versionB=${latest.version + 1}`,
+    )
+  ).json();
+  assert.equal(diff.widgetsAdded.length, 1);
+  assert.equal(
+    (
+      await call(
+        "admin",
+        "POST",
+        `/api/v1/compliance/dashboards/compliance-fixture/restore/${latest.version}`,
+        { reasonForChange: 123 },
+      )
+    ).status(),
+    200,
+  );
+  const restoredVersions = await versions();
+  assert.equal(restoredVersions[0].version, latest.version + 2);
+  assert.equal(restoredVersions[0].widgets, undefined, "The list carries no content");
+  const restoredContent = await (
+    await call(
+      "admin",
+      "GET",
+      `/api/v1/compliance/dashboards/compliance-fixture/versions/${latest.version + 2}`,
+    )
+  ).json();
+  assert.deepEqual(restoredContent.widgets, []);
+  const [restore] = (
+    await pool.query(
+      "SELECT reason_for_change, snapshot_before, snapshot_after FROM compliance_audit_logs WHERE action='dashboard.version_restored' ORDER BY id DESC LIMIT 1",
+    )
+  ).rows;
+  assert.equal(restore.reason_for_change, null, "A non-text reason is not recorded");
+  assert.equal(restore.snapshot_before.widgets.length, 1);
+  assert.deepEqual(restore.snapshot_after.widgets, []);
+  assert.equal((await check()).valid, true);
+
+  // The compliance entry commits with the save: a failed entry leaves no save and no version.
+  const autosave = (widgets) =>
+    call("admin", "POST", "/api/v1/dashboards/compliance-fixture", {
+      name: "Compliance fixture",
+      widgets,
+      layout: [],
+    });
+  const create = complianceAuditRepository.create;
+  complianceAuditRepository.create = async () => {
+    throw new Error("Owned audit failure");
+  };
+  try {
+    assert.equal((await autosave([{ id: "lost", type: "text", title: "Lost" }])).status(), 500);
+  } finally {
+    complianceAuditRepository.create = create;
+  }
+  assert.deepEqual(
+    (await pool.query("SELECT widgets FROM dashboards WHERE id='compliance-fixture'")).rows[0].widgets,
+    [],
+  );
+  assert.equal((await versions()).length, restoredVersions.length, "No version for the undone save");
+
+  // Autosave after every edit: an unchanged save adds no version, and an unnamed editing
+  // burst by one user stays one version; the restore (a named version) is never changed.
+  assert.equal((await autosave([])).status(), 200);
+  assert.equal((await versions()).length, restoredVersions.length);
+  const one = { id: "a", type: "text", title: "A" };
+  assert.equal((await autosave([one])).status(), 200);
+  assert.equal((await autosave([one, { ...one, id: "b" }])).status(), 200);
+  const burst = await versions();
+  assert.equal(burst.length, restoredVersions.length + 1);
+  assert.equal(burst[1].changeDescription, "Restored from version " + latest.version);
+  const burstContent = await (
+    await call(
+      "admin",
+      "GET",
+      `/api/v1/compliance/dashboards/compliance-fixture/versions/${burst[0].version}`,
+    )
+  ).json();
+  assert.equal(burstContent.widgets.length, 2);
+  assert.equal((await check()).valid, true);
+
   // Browser: no regulatory claim; the anchor checksum is shown.
   const page = await actors.admin.newPage();
   await page.goto(`${frontend}/compliance`);

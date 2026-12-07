@@ -2,7 +2,6 @@ import {
   plantRepository,
   type PlantInput,
 } from "../repositories/plantRepository.js";
-import logger from "../utils/logger.js";
 import {
   NotFoundError,
   ValidationError,

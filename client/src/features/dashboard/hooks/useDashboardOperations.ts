@@ -90,6 +90,7 @@ export function useDashboardOperations({ state, dispatch }: UseDashboardOperatio
     let loadedDashboards: Dashboard[] = [];
     let selectedId: string | null = null;
     let loadSource: 'none' | 'server' | 'local' = 'none';
+    let serverFailed = false;
 
     try {
       const serverDashboards = await api.endpoints.getDashboards();
@@ -105,6 +106,8 @@ export function useDashboardOperations({ state, dispatch }: UseDashboardOperatio
       }
     } catch (serverError) {
       console.error('Error fetching dashboards from server:', serverError);
+      serverFailed = true;
+      enqueueSnackbar('Dashboards could not be loaded from the server.', { variant: 'error' });
     }
 
     if (loadSource !== 'server' && useAuthStore.getState().user?.role === 'admin') {
@@ -125,7 +128,12 @@ export function useDashboardOperations({ state, dispatch }: UseDashboardOperatio
       }
     }
 
-    if (loadedDashboards.length === 0 && useAuthStore.getState().user?.role === 'admin') {
+    // Only a server that answered "none" gets a default; a failed load must not create one.
+    if (
+      !serverFailed &&
+      loadedDashboards.length === 0 &&
+      useAuthStore.getState().user?.role === 'admin'
+    ) {
       const defaultDashboard: Dashboard = {
         id: 'dashboard-' + Date.now(),
         name: 'My Dashboard',
@@ -164,6 +172,7 @@ export function useDashboardOperations({ state, dispatch }: UseDashboardOperatio
     saveDashboardToServer,
     routeDashboardId,
     dispatch,
+    enqueueSnackbar,
   ]);
 
   // Add dashboard

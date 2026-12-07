@@ -104,11 +104,11 @@ await dailyFixture(async ({ pool, call, users }) => {
     0,
   );
 
-  const summaries = async (key) => {
+  const summaries = async (key, start = "2026-01-01T00:00:00Z") => {
     const response = await call(
         "viewer",
         "GET",
-        `/api/v1/history/${machine}/summaries?nodeKey=${key}&start=2026-01-01T00:00:00Z&end=2026-01-01T04:00:00Z`,
+        `/api/v1/history/${machine}/summaries?nodeKey=${key}&start=${start}&end=2026-01-01T04:00:00Z`,
     );
     assert.equal(response.status(), 200, await response.text());
     return response.json();
@@ -121,6 +121,8 @@ await dailyFixture(async ({ pool, call, users }) => {
     assert.ok(Math.abs(kept[state] - expectedSeconds[state]) < 1e-6, `${state}: ${kept[state]} vs ${expectedSeconds[state]}`);
   assert.deepEqual(Object.keys(kept).sort(), Object.keys(expectedSeconds).sort());
   const countRows = await summaries("Count");
+  // A start inside the first hour still returns that whole hour, not a dropped bucket.
+  assert.deepEqual(await summaries("Count", "2026-01-01T00:20:00Z"), countRows);
   assert.equal(countRows.reduce((n, r) => n + (r.retained_increment ?? 0), 0), expectedCount);
   assert.equal(countRows.reduce((n, r) => n + (r.retained_unknown_pairs ?? 0), 0), 1);
   // Averages of a counter are still withheld where readings are not all good.

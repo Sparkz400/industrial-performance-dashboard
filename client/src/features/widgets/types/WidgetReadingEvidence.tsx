@@ -1,4 +1,3 @@
-import React from 'react';
 import { Box, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
 import { useT } from '@/i18n';
 import type { NodeDataPoint } from '../hooks/widgetReadings';

@@ -1,5 +1,5 @@
 import { translate as t, useLanguage } from '@/i18n';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   Alert,
   Autocomplete,

@@ -251,3 +251,72 @@ describe("plant-local days", () => {
     expect(result).toMatchObject({ goodCount: 90, rejectCount: 10 });
   });
 });
+
+describe("OEE values that are not measurements", () => {
+  // Samples every minute over the whole hour, so no time is unknown.
+  const every = (value: number) =>
+    Array.from({ length: 61 }, (_, i) => point(i, value));
+  const counter = (perMinute: number) =>
+    Array.from({ length: 61 }, (_, i) => point(i, i * perMinute));
+
+  it("marks a window that was all planned stop as not measured", async () => {
+    vi.mocked(oeeRepository.getOperationModeData).mockResolvedValue(every(2));
+    vi.mocked(oeeRepository.getNodeData).mockResolvedValue(counter(0));
+    const result = await service.calculateOee(1, start, end);
+    expect(result.availability).toMatchObject({
+      availability: 0,
+      plannedStopTimeMinutes: 60,
+      unknownTimeMinutes: 0,
+      dataComplete: false,
+    });
+    expect(result.dataComplete).toBe(false);
+  });
+
+  it("flags performance above 100% instead of reporting it as perfect", async () => {
+    // 2 parts a minute at a 1 s standard over 1 running minute = 200%.
+    vi.mocked(oeeRepository.getNodeData).mockResolvedValue(counter(2));
+    expect(await service.calculatePerformance(1, start, end, 1)).toMatchObject({
+      performance: 1,
+      totalCount: 120,
+      dataComplete: false,
+    });
+  });
+
+  it("divides good parts by the measured total, like the shift report", async () => {
+    vi.mocked(oeeRepository.getNodeData).mockImplementation(
+      async (key: string) =>
+        // Total 100, good 90, reject 5: five parts are still in rework.
+        key === "Good"
+          ? [point(0, 0), point(60, 90)]
+          : key === "Reject"
+            ? [point(0, 0), point(60, 5)]
+            : [point(0, 0), point(60, 100)],
+    );
+    vi.mocked(oeeRepository.getCounterPolicy).mockResolvedValue({
+      maxGapSeconds: 3600,
+    } as any);
+    const quality = await service.calculateQuality(1, start, end, 100);
+    expect(quality.quality).toBeCloseTo(0.9);
+    // Total differs from good plus reject: not a complete reconciliation.
+    expect(quality.dataComplete).toBe(false);
+  });
+
+  it("bounds the history a single request can ask for", async () => {
+    await expect(
+      service.calculateOeeHistory(
+        1,
+        new Date("2000-01-01T00:00:00Z"),
+        new Date("2026-01-01T00:00:00Z"),
+        "day",
+      ),
+    ).rejects.toThrow("366 days");
+    await expect(
+      service.calculateOeeHistory(
+        1,
+        start,
+        new Date(+start + 100 * 86_400_000),
+        "hour",
+      ),
+    ).rejects.toThrow("2000 buckets");
+  });
+});

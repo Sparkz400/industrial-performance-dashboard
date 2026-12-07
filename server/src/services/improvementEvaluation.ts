@@ -54,8 +54,9 @@ function side(reports: ComparisonSnapshot[]) {
         scheduled ? seconds / scheduled : 0,
       ]),
     ),
-    meterCoverage:
-      reports.filter((r) => r.energy?.complete).length / reports.length,
+    meterCoverage: reports.length
+      ? reports.filter((r) => r.energy?.complete).length / reports.length
+      : null,
     goodPerScheduledHour:
       good != null && scheduled ? good / (scheduled / 3600) : null,
     availability:

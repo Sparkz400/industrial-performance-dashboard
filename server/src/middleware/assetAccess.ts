@@ -234,7 +234,6 @@ export async function authorizeAssetRequest(
       "/production/shifts",
       "/production/operator/owners",
       "/production/reason-codes",
-      "/production/product-values",
     ].includes(path)
   )
     return;

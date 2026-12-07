@@ -1,5 +1,4 @@
 /* eslint-disable security/detect-object-injection -- State keys are the fixed shared ProductionState union. */
-import React from 'react';
 import { Box, Typography } from '@mui/material';
 import type { ShiftReport } from '@performance-dashboard/shared';
 import { formatNumber, useT } from '@/i18n';

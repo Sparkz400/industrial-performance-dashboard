@@ -18,6 +18,10 @@ config.trustedClientCertificate = resolve(
   config.trustedClientCertificate,
 );
 const gateway = await startLegacyGateway(config);
+if (gateway.certificateRenewed)
+  console.warn(
+    `Gateway certificate renewed with the same key, valid until ${gateway.certificateValidTo}. Trust the new gateway.pem in the dashboard again.`,
+  );
 console.log(
   `Read-only gateway listening at opc.tcp://localhost:${config.opcuaPort}/UA/LegacyGateway (SignAndEncrypt). Trust its gateway.pem certificate in the dashboard before commissioning.`,
 );

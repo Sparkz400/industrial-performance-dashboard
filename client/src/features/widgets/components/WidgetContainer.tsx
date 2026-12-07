@@ -223,6 +223,12 @@ const WidgetContainer = memo<WidgetContainerProps>(
       },
       [widget.type],
     );
+    // A widget's failed query is shown by the widget itself and retried by its refresh;
+    // replacing it with the error card would stop that refresh until someone clicks Retry.
+    const logError = useCallback(
+      (err: Error) => console.error(`Error in widget ${widget.type}:`, err),
+      [widget.type],
+    );
 
     const handleDeleteClick = useCallback(() => {
       onDelete(widget.id);
@@ -256,7 +262,7 @@ const WidgetContainer = memo<WidgetContainerProps>(
               <WidgetComponent
                 config={widget.config || {}}
                 commonData={commonData}
-                onError={handleError}
+                onError={logError}
               />
             </Box>
           </WidgetErrorBoundary>
@@ -271,6 +277,7 @@ const WidgetContainer = memo<WidgetContainerProps>(
       commonData,
       handleRetry,
       handleError,
+      logError,
     ]);
 
     // Keep controls reachable by touch and keyboard without covering chart inputs.

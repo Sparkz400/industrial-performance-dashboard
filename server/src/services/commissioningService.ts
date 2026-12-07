@@ -18,7 +18,7 @@ import { certificateManager } from "../opc-ua/opcuaClient.js";
 import { NotFoundError, ValidationError } from "../utils/errors.js";
 
 export { profileSchema, validateProfile } from "./productionProfile.js";
-import { endpointSupport, validateProfile } from "./productionProfile.js";
+import { endpointSupport } from "./productionProfile.js";
 
 /** Runs a read-only check on the machine's live session, or on a short-lived one of its own. */
 export async function withMachineSession<T>(

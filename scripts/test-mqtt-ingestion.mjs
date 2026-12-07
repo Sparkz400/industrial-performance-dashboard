@@ -142,6 +142,33 @@ await dailyFixture(async ({ pool, call, sockets, actors, frontend, expect }) => 
       }, status);
     await source({}, 403, "operator");
     await source({ brokerUrl: `mqtt://localhost:${port}` }, 400);
+    // Every signed-in user sees the URL, so credentials or options in it are refused.
+    await source({ brokerUrl: url.replace("mqtts://", "mqtts://reader:secret@") }, 400);
+    await source({ brokerUrl: `${url}?clientId=other` }, 400);
+    // A source saved before that rule: its URL credentials move into the sealed fields and
+    // its URL is cleaned on the source and in its stored readings.
+    const legacyUrl = url.replace("mqtts://", "mqtts://legacy%40reader:se%3Acret@") + "?clientId=old";
+    const [{ id: legacy }] = (
+      await pool.query(
+        "INSERT INTO mqtt_sources(machine_id,name,broker_url,ca_certificate,client_id,mappings,is_active,created_by) VALUES($1,'Legacy',$2,$3,'legacy-reader',$4,false,(SELECT id FROM users WHERE username='admin')) RETURNING id",
+        [machine, legacyUrl, tlsIdentity.cert, JSON.stringify([{ topic: "line/legacy", nodeKey: "Legacy", valuePointer: "/p", timestampPointer: "/ts", dataType: "Double" }])],
+      )
+    ).rows;
+    await pool.query(
+      "INSERT INTO opcua_data(node_key,timestamp,machine_id,value,status_code,signal_metadata) VALUES('Legacy',now(),$1,1,'Good',$2)",
+      [machine, JSON.stringify({ endpointUrl: legacyUrl, namespaceUri: legacyUrl, identifier: "line/legacy#/p" })],
+    );
+    const { moveBrokerUrlCredentials } = await import("../server/dist/src/services/mqttIngestion.js");
+    const { openMachineSecret } = await import("../server/dist/src/services/machineIdentity.js");
+    await moveBrokerUrlCredentials();
+    const moved = (await pool.query("SELECT broker_url,username,encrypted_password FROM mqtt_sources WHERE id=$1", [legacy])).rows[0];
+    assert.equal(moved.broker_url, url);
+    assert.equal(moved.username, "legacy@reader");
+    assert.equal((await openMachineSecret(machine, moved.encrypted_password)).password, "se:cret");
+    const metadata = (await pool.query("SELECT signal_metadata FROM opcua_data WHERE machine_id=$1 AND node_key='Legacy'", [machine])).rows[0].signal_metadata;
+    assert.deepEqual([metadata.endpointUrl, metadata.namespaceUri, metadata.identifier], [url, url, "line/legacy#/p"]);
+    await pool.query("DELETE FROM opcua_data WHERE machine_id=$1 AND node_key='Legacy'", [machine]);
+    await pool.query("DELETE FROM mqtt_sources WHERE id=$1", [legacy]);
     await source({ mappings: [{ topic: "line/#", nodeKey: "All", valuePointer: "/p", timestampPointer: "/ts", dataType: "Double" }] }, 400);
     await source({ caCertificate: "-----BEGIN CERTIFICATE-----\nnot a certificate\n-----END CERTIFICATE-----" }, 400);
     const press = await source();
@@ -188,6 +215,25 @@ await dailyFixture(async ({ pool, call, sockets, actors, frontend, expect }) => 
     await expect.poll(async () => (await worker.getHealth()).pendingMeasurements, { timeout: 15000 }).toBe(0);
     await publish("line/press", { ts: t(10), p: 1.5 });
     await new Promise((resolve) => setTimeout(resolve, 1500));
+    assert.deepEqual(await rows(), expected);
+
+    // A failed spool write is not acknowledged: the collector reconnects and the broker
+    // redelivers the message, which is then stored exactly once.
+    const enqueue = worker.enqueue;
+    let attempts = 0;
+    worker.enqueue = async (...args) => {
+      if (attempts++ === 0) throw new Error("Owned spool failure");
+      return enqueue.apply(worker, args);
+    };
+    try {
+      await publish("line/press", { ts: t(12), p: 1.7 });
+      expected.splice(3, 0, ["Pressure", t(12), 1.7, "Good"]);
+      await expect.poll(rows, { timeout: 20000 }).toEqual(expected);
+    } finally {
+      worker.enqueue = enqueue;
+    }
+    assert.ok(attempts >= 2, "The failed message was delivered again");
+    await new Promise((resolve) => setTimeout(resolve, 1000));
     assert.deepEqual(await rows(), expected);
 
     // Sparkplug B: a read-only source for one edge node and its device on a second machine.
@@ -301,8 +347,8 @@ await dailyFixture(async ({ pool, call, sockets, actors, frontend, expect }) => 
     await page.getByRole("tab", { name: "Commission machine" }).click();
     await page.getByLabel("MQTT machine").click();
     await page.getByRole("option", { name: "MQTT line" }).click();
-    // Seven readings arrived (two were repeats of stored ones); five rows exist.
-    await expect(page.getByText(/^connected · readings received: 7 \(repeats are stored once\) · refused messages: 1 · last refusal: Payload is not JSON$/)).toBeVisible();
+    // Eight readings arrived (two were repeats of stored ones); six rows exist.
+    await expect(page.getByText(/^connected · readings received: 8 \(repeats are stored once\) · refused messages: 1 · last refusal: Payload is not JSON$/)).toBeVisible();
     await page.getByRole("button", { name: "Disable source Wrong CA" }).click();
     await expect(page.getByRole("button", { name: "Enable source Wrong CA" })).toBeVisible();
     await page.screenshot({ path: ".local/daily-evidence/mqtt-sources.png", fullPage: true });

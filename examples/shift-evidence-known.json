@@ -1,20 +1,20 @@
 {
   "payload": {
     "format": "performance-dashboard-shift-evidence-v1",
-    "exportedAt": "2026-11-07T08:23:35.329Z",
-    "sourceRevision": "cb577a18811a773643c13628ab18e5592286f6a9",
-    "calculatorSha256": "611ce5037241889d39a64021af645da0e4526442e6277f48c67dbe5d54984c4e",
+    "exportedAt": "2026-12-07T12:09:29.900Z",
+    "sourceRevision": "5806956d0da32b171ed258963db257d21142f1f6",
+    "calculatorSha256": "2cb80f32e135a4e7c70ee773e4334517690ecac98a231446c9567e6f740a85b6",
     "privacy": "Contains production names, references, reason text, timestamps and numeric record/actor IDs. Handover notes, usernames, credentials and endpoints are excluded. Review before sharing.",
     "scope": "Current retained inputs, one shift and its product runs. Revision entries are historical references, not reproduced snapshots. Hashes detect changes; they do not authenticate a publisher or prove physical accuracy.",
     "report": {
       "revision": "shift-v1",
       "id": 1,
       "machineId": 1,
-      "name": "Demo known · 2026-11-07T08:21:35.000Z",
+      "name": "Demo known · 2026-12-07T12:07:29.000Z",
       "timezone": "UTC",
-      "start": "2026-11-07T08:21:35.000Z",
-      "end": "2026-11-07T08:22:35.000Z",
-      "generatedAt": "2026-11-07T08:23:35.313Z",
+      "start": "2026-12-07T12:07:29.000Z",
+      "end": "2026-12-07T12:08:29.000Z",
+      "generatedAt": "2026-12-07T12:09:29.896Z",
       "profile": {
         "name": "Synthetic factory demo",
         "states": {
@@ -78,13 +78,13 @@
       },
       "intervals": [
         {
-          "start": "2026-11-07T08:21:35.000Z",
-          "end": "2026-11-07T08:22:05.000Z",
+          "start": "2026-12-07T12:07:29.000Z",
+          "end": "2026-12-07T12:07:59.000Z",
           "state": "running"
         },
         {
-          "start": "2026-11-07T08:22:05.000Z",
-          "end": "2026-11-07T08:22:35.000Z",
+          "start": "2026-12-07T12:07:59.000Z",
+          "end": "2026-12-07T12:08:29.000Z",
           "state": "fault"
         }
       ],
@@ -92,13 +92,13 @@
         {
           "id": 1,
           "shiftId": 1,
-          "start": "2026-11-07T08:22:05.000Z",
-          "end": "2026-11-07T08:22:35.000Z",
+          "start": "2026-12-07T12:07:59.000Z",
+          "end": "2026-12-07T12:08:29.000Z",
           "category": "unplanned",
           "reason": "Synthetic jam",
           "supersedesId": null,
           "actorId": 1,
-          "createdAt": "2026-11-07T08:23:35.205Z"
+          "createdAt": "2026-12-07T12:09:29.859Z"
         }
       ],
       "seconds": {
@@ -143,24 +143,24 @@
       "verified": true,
       "planVersion": 1,
       "measurementEvidence": {
-        "digest": "43256f37d9da5c5dadb8995580a7175651fae53eca5dc169fadb40c0d049c876",
+        "digest": "dd45461166312bc80471a59bbf9132e048ac3d2e3cf65b7f29c872f0b54dd651",
         "samples": 20,
         "correctedSamples": 0,
         "lateSamples": 0,
-        "latestReceivedAt": "2026-11-07T08:22:35.000Z"
+        "latestReceivedAt": "2026-12-07T12:08:29.000Z"
       }
     },
     "calculations": [
       {
         "manualStates": [],
-        "asOf": "2026-11-07T08:23:35.313Z",
+        "asOf": "2026-12-07T12:09:29.896Z",
         "declaration": null,
         "id": 1,
         "machineId": 1,
-        "name": "Demo known · 2026-11-07T08:21:35.000Z",
+        "name": "Demo known · 2026-12-07T12:07:29.000Z",
         "timezone": "UTC",
-        "start": "2026-11-07T08:21:35.000Z",
-        "end": "2026-11-07T08:22:35.000Z",
+        "start": "2026-12-07T12:07:29.000Z",
+        "end": "2026-12-07T12:08:29.000Z",
         "profile": {
           "name": "Synthetic factory demo",
           "states": {
@@ -234,13 +234,13 @@
           {
             "id": 1,
             "shiftId": 1,
-            "start": "2026-11-07T08:22:05.000Z",
-            "end": "2026-11-07T08:22:35.000Z",
+            "start": "2026-12-07T12:07:59.000Z",
+            "end": "2026-12-07T12:08:29.000Z",
             "category": "unplanned",
             "reason": "Synthetic jam",
             "supersedesId": null,
             "actorId": 1,
-            "createdAt": "2026-11-07T08:23:35.205Z"
+            "createdAt": "2026-12-07T12:09:29.859Z"
           }
         ],
         "samples": {
@@ -248,8 +248,8 @@
             {
               "id": 11,
               "correctionRevision": 0,
-              "receivedAt": "2026-11-07T08:21:35.000Z",
-              "timestamp": "2026-11-07T08:21:35.000Z",
+              "receivedAt": "2026-12-07T12:07:29.000Z",
+              "timestamp": "2026-12-07T12:07:29.000Z",
               "value": 0,
               "statusCode": "Good",
               "signalMetadata": {
@@ -258,7 +258,7 @@
               },
               "rawValue": 0,
               "dataType": "Int32",
-              "sourceTimestamp": "2026-11-07T08:21:35.000Z",
+              "sourceTimestamp": "2026-12-07T12:07:29.000Z",
               "reportedStatusCode": "Good",
               "sourceClockState": "valid",
               "recordedValue": 0
@@ -266,8 +266,8 @@
             {
               "id": 12,
               "correctionRevision": 0,
-              "receivedAt": "2026-11-07T08:21:50.000Z",
-              "timestamp": "2026-11-07T08:21:50.000Z",
+              "receivedAt": "2026-12-07T12:07:44.000Z",
+              "timestamp": "2026-12-07T12:07:44.000Z",
               "value": 6,
               "statusCode": "Good",
               "signalMetadata": {
@@ -276,7 +276,7 @@
               },
               "rawValue": 6,
               "dataType": "Int32",
-              "sourceTimestamp": "2026-11-07T08:21:50.000Z",
+              "sourceTimestamp": "2026-12-07T12:07:44.000Z",
               "reportedStatusCode": "Good",
               "sourceClockState": "valid",
               "recordedValue": 6
@@ -284,8 +284,8 @@
             {
               "id": 13,
               "correctionRevision": 0,
-              "receivedAt": "2026-11-07T08:22:05.000Z",
-              "timestamp": "2026-11-07T08:22:05.000Z",
+              "receivedAt": "2026-12-07T12:07:59.000Z",
+              "timestamp": "2026-12-07T12:07:59.000Z",
               "value": 13,
               "statusCode": "Good",
               "signalMetadata": {
@@ -294,7 +294,7 @@
               },
               "rawValue": 13,
               "dataType": "Int32",
-              "sourceTimestamp": "2026-11-07T08:22:05.000Z",
+              "sourceTimestamp": "2026-12-07T12:07:59.000Z",
               "reportedStatusCode": "Good",
               "sourceClockState": "valid",
               "recordedValue": 13
@@ -302,8 +302,8 @@
             {
               "id": 14,
               "correctionRevision": 0,
-              "receivedAt": "2026-11-07T08:22:20.000Z",
-              "timestamp": "2026-11-07T08:22:20.000Z",
+              "receivedAt": "2026-12-07T12:08:14.000Z",
+              "timestamp": "2026-12-07T12:08:14.000Z",
               "value": 13,
               "statusCode": "Good",
               "signalMetadata": {
@@ -312,7 +312,7 @@
               },
               "rawValue": 13,
               "dataType": "Int32",
-              "sourceTimestamp": "2026-11-07T08:22:20.000Z",
+              "sourceTimestamp": "2026-12-07T12:08:14.000Z",
               "reportedStatusCode": "Good",
               "sourceClockState": "valid",
               "recordedValue": 13
@@ -320,8 +320,8 @@
             {
               "id": 15,
               "correctionRevision": 0,
-              "receivedAt": "2026-11-07T08:22:35.000Z",
-              "timestamp": "2026-11-07T08:22:35.000Z",
+              "receivedAt": "2026-12-07T12:08:29.000Z",
+              "timestamp": "2026-12-07T12:08:29.000Z",
               "value": 13,
               "statusCode": "Good",
               "signalMetadata": {
@@ -330,7 +330,7 @@
               },
               "rawValue": 13,
               "dataType": "Int32",
-              "sourceTimestamp": "2026-11-07T08:22:35.000Z",
+              "sourceTimestamp": "2026-12-07T12:08:29.000Z",
               "reportedStatusCode": "Good",
               "sourceClockState": "valid",
               "recordedValue": 13
@@ -340,8 +340,8 @@
             {
               "id": 1,
               "correctionRevision": 0,
-              "receivedAt": "2026-11-07T08:21:35.000Z",
-              "timestamp": "2026-11-07T08:21:35.000Z",
+              "receivedAt": "2026-12-07T12:07:29.000Z",
+              "timestamp": "2026-12-07T12:07:29.000Z",
               "value": 1,
               "statusCode": "Good",
               "signalMetadata": {
@@ -350,7 +350,7 @@
               },
               "rawValue": 1,
               "dataType": "Int32",
-              "sourceTimestamp": "2026-11-07T08:21:35.000Z",
+              "sourceTimestamp": "2026-12-07T12:07:29.000Z",
               "reportedStatusCode": "Good",
               "sourceClockState": "valid",
               "recordedValue": 1
@@ -358,8 +358,8 @@
             {
               "id": 2,
               "correctionRevision": 0,
-              "receivedAt": "2026-11-07T08:21:50.000Z",
-              "timestamp": "2026-11-07T08:21:50.000Z",
+              "receivedAt": "2026-12-07T12:07:44.000Z",
+              "timestamp": "2026-12-07T12:07:44.000Z",
               "value": 1,
               "statusCode": "Good",
               "signalMetadata": {
@@ -368,7 +368,7 @@
               },
               "rawValue": 1,
               "dataType": "Int32",
-              "sourceTimestamp": "2026-11-07T08:21:50.000Z",
+              "sourceTimestamp": "2026-12-07T12:07:44.000Z",
               "reportedStatusCode": "Good",
               "sourceClockState": "valid",
               "recordedValue": 1
@@ -376,8 +376,8 @@
             {
               "id": 3,
               "correctionRevision": 0,
-              "receivedAt": "2026-11-07T08:22:05.000Z",
-              "timestamp": "2026-11-07T08:22:05.000Z",
+              "receivedAt": "2026-12-07T12:07:59.000Z",
+              "timestamp": "2026-12-07T12:07:59.000Z",
               "value": 2,
               "statusCode": "Good",
               "signalMetadata": {
@@ -386,7 +386,7 @@
               },
               "rawValue": 2,
               "dataType": "Int32",
-              "sourceTimestamp": "2026-11-07T08:22:05.000Z",
+              "sourceTimestamp": "2026-12-07T12:07:59.000Z",
               "reportedStatusCode": "Good",
               "sourceClockState": "valid",
               "recordedValue": 2
@@ -394,8 +394,8 @@
             {
               "id": 4,
               "correctionRevision": 0,
-              "receivedAt": "2026-11-07T08:22:20.000Z",
-              "timestamp": "2026-11-07T08:22:20.000Z",
+              "receivedAt": "2026-12-07T12:08:14.000Z",
+              "timestamp": "2026-12-07T12:08:14.000Z",
               "value": 2,
               "statusCode": "Good",
               "signalMetadata": {
@@ -404,7 +404,7 @@
               },
               "rawValue": 2,
               "dataType": "Int32",
-              "sourceTimestamp": "2026-11-07T08:22:20.000Z",
+              "sourceTimestamp": "2026-12-07T12:08:14.000Z",
               "reportedStatusCode": "Good",
               "sourceClockState": "valid",
               "recordedValue": 2
@@ -412,8 +412,8 @@
             {
               "id": 5,
               "correctionRevision": 0,
-              "receivedAt": "2026-11-07T08:22:35.000Z",
-              "timestamp": "2026-11-07T08:22:35.000Z",
+              "receivedAt": "2026-12-07T12:08:29.000Z",
+              "timestamp": "2026-12-07T12:08:29.000Z",
               "value": 1,
               "statusCode": "Good",
               "signalMetadata": {
@@ -422,7 +422,7 @@
               },
               "rawValue": 1,
               "dataType": "Int32",
-              "sourceTimestamp": "2026-11-07T08:22:35.000Z",
+              "sourceTimestamp": "2026-12-07T12:08:29.000Z",
               "reportedStatusCode": "Good",
               "sourceClockState": "valid",
               "recordedValue": 1
@@ -432,8 +432,8 @@
             {
               "id": 6,
               "correctionRevision": 0,
-              "receivedAt": "2026-11-07T08:21:35.000Z",
-              "timestamp": "2026-11-07T08:21:35.000Z",
+              "receivedAt": "2026-12-07T12:07:29.000Z",
+              "timestamp": "2026-12-07T12:07:29.000Z",
               "value": 0,
               "statusCode": "Good",
               "signalMetadata": {
@@ -442,7 +442,7 @@
               },
               "rawValue": 0,
               "dataType": "Int32",
-              "sourceTimestamp": "2026-11-07T08:21:35.000Z",
+              "sourceTimestamp": "2026-12-07T12:07:29.000Z",
               "reportedStatusCode": "Good",
               "sourceClockState": "valid",
               "recordedValue": 0
@@ -450,8 +450,8 @@
             {
               "id": 7,
               "correctionRevision": 0,
-              "receivedAt": "2026-11-07T08:21:50.000Z",
-              "timestamp": "2026-11-07T08:21:50.000Z",
+              "receivedAt": "2026-12-07T12:07:44.000Z",
+              "timestamp": "2026-12-07T12:07:44.000Z",
               "value": 7,
               "statusCode": "Good",
               "signalMetadata": {
@@ -460,7 +460,7 @@
               },
               "rawValue": 7,
               "dataType": "Int32",
-              "sourceTimestamp": "2026-11-07T08:21:50.000Z",
+              "sourceTimestamp": "2026-12-07T12:07:44.000Z",
               "reportedStatusCode": "Good",
               "sourceClockState": "valid",
               "recordedValue": 7
@@ -468,8 +468,8 @@
             {
               "id": 8,
               "correctionRevision": 0,
-              "receivedAt": "2026-11-07T08:22:05.000Z",
-              "timestamp": "2026-11-07T08:22:05.000Z",
+              "receivedAt": "2026-12-07T12:07:59.000Z",
+              "timestamp": "2026-12-07T12:07:59.000Z",
               "value": 15,
               "statusCode": "Good",
               "signalMetadata": {
@@ -478,7 +478,7 @@
               },
               "rawValue": 15,
               "dataType": "Int32",
-              "sourceTimestamp": "2026-11-07T08:22:05.000Z",
+              "sourceTimestamp": "2026-12-07T12:07:59.000Z",
               "reportedStatusCode": "Good",
               "sourceClockState": "valid",
               "recordedValue": 15
@@ -486,8 +486,8 @@
             {
               "id": 9,
               "correctionRevision": 0,
-              "receivedAt": "2026-11-07T08:22:20.000Z",
-              "timestamp": "2026-11-07T08:22:20.000Z",
+              "receivedAt": "2026-12-07T12:08:14.000Z",
+              "timestamp": "2026-12-07T12:08:14.000Z",
               "value": 15,
               "statusCode": "Good",
               "signalMetadata": {
@@ -496,7 +496,7 @@
               },
               "rawValue": 15,
               "dataType": "Int32",
-              "sourceTimestamp": "2026-11-07T08:22:20.000Z",
+              "sourceTimestamp": "2026-12-07T12:08:14.000Z",
               "reportedStatusCode": "Good",
               "sourceClockState": "valid",
               "recordedValue": 15
@@ -504,8 +504,8 @@
             {
               "id": 10,
               "correctionRevision": 0,
-              "receivedAt": "2026-11-07T08:22:35.000Z",
-              "timestamp": "2026-11-07T08:22:35.000Z",
+              "receivedAt": "2026-12-07T12:08:29.000Z",
+              "timestamp": "2026-12-07T12:08:29.000Z",
               "value": 15,
               "statusCode": "Good",
               "signalMetadata": {
@@ -514,7 +514,7 @@
               },
               "rawValue": 15,
               "dataType": "Int32",
-              "sourceTimestamp": "2026-11-07T08:22:35.000Z",
+              "sourceTimestamp": "2026-12-07T12:08:29.000Z",
               "reportedStatusCode": "Good",
               "sourceClockState": "valid",
               "recordedValue": 15
@@ -524,8 +524,8 @@
             {
               "id": 16,
               "correctionRevision": 0,
-              "receivedAt": "2026-11-07T08:21:35.000Z",
-              "timestamp": "2026-11-07T08:21:35.000Z",
+              "receivedAt": "2026-12-07T12:07:29.000Z",
+              "timestamp": "2026-12-07T12:07:29.000Z",
               "value": 0,
               "statusCode": "Good",
               "signalMetadata": {
@@ -534,7 +534,7 @@
               },
               "rawValue": 0,
               "dataType": "Int32",
-              "sourceTimestamp": "2026-11-07T08:21:35.000Z",
+              "sourceTimestamp": "2026-12-07T12:07:29.000Z",
               "reportedStatusCode": "Good",
               "sourceClockState": "valid",
               "recordedValue": 0
@@ -542,8 +542,8 @@
             {
               "id": 17,
               "correctionRevision": 0,
-              "receivedAt": "2026-11-07T08:21:50.000Z",
-              "timestamp": "2026-11-07T08:21:50.000Z",
+              "receivedAt": "2026-12-07T12:07:44.000Z",
+              "timestamp": "2026-12-07T12:07:44.000Z",
               "value": 1,
               "statusCode": "Good",
               "signalMetadata": {
@@ -552,7 +552,7 @@
               },
               "rawValue": 1,
               "dataType": "Int32",
-              "sourceTimestamp": "2026-11-07T08:21:50.000Z",
+              "sourceTimestamp": "2026-12-07T12:07:44.000Z",
               "reportedStatusCode": "Good",
               "sourceClockState": "valid",
               "recordedValue": 1
@@ -560,8 +560,8 @@
             {
               "id": 18,
               "correctionRevision": 0,
-              "receivedAt": "2026-11-07T08:22:05.000Z",
-              "timestamp": "2026-11-07T08:22:05.000Z",
+              "receivedAt": "2026-12-07T12:07:59.000Z",
+              "timestamp": "2026-12-07T12:07:59.000Z",
               "value": 2,
               "statusCode": "Good",
               "signalMetadata": {
@@ -570,7 +570,7 @@
               },
               "rawValue": 2,
               "dataType": "Int32",
-              "sourceTimestamp": "2026-11-07T08:22:05.000Z",
+              "sourceTimestamp": "2026-12-07T12:07:59.000Z",
               "reportedStatusCode": "Good",
               "sourceClockState": "valid",
               "recordedValue": 2
@@ -578,8 +578,8 @@
             {
               "id": 19,
               "correctionRevision": 0,
-              "receivedAt": "2026-11-07T08:22:20.000Z",
-              "timestamp": "2026-11-07T08:22:20.000Z",
+              "receivedAt": "2026-12-07T12:08:14.000Z",
+              "timestamp": "2026-12-07T12:08:14.000Z",
               "value": 2,
               "statusCode": "Good",
               "signalMetadata": {
@@ -588,7 +588,7 @@
               },
               "rawValue": 2,
               "dataType": "Int32",
-              "sourceTimestamp": "2026-11-07T08:22:20.000Z",
+              "sourceTimestamp": "2026-12-07T12:08:14.000Z",
               "reportedStatusCode": "Good",
               "sourceClockState": "valid",
               "recordedValue": 2
@@ -596,8 +596,8 @@
             {
               "id": 20,
               "correctionRevision": 0,
-              "receivedAt": "2026-11-07T08:22:35.000Z",
-              "timestamp": "2026-11-07T08:22:35.000Z",
+              "receivedAt": "2026-12-07T12:08:29.000Z",
+              "timestamp": "2026-12-07T12:08:29.000Z",
               "value": 2,
               "statusCode": "Good",
               "signalMetadata": {
@@ -606,7 +606,7 @@
               },
               "rawValue": 2,
               "dataType": "Int32",
-              "sourceTimestamp": "2026-11-07T08:22:35.000Z",
+              "sourceTimestamp": "2026-12-07T12:08:29.000Z",
               "reportedStatusCode": "Good",
               "sourceClockState": "valid",
               "recordedValue": 2
@@ -617,5 +617,5 @@
     ],
     "revisions": []
   },
-  "sha256": "81e6042a8bc612c05732e26b9c0978d11d51f15f1dd1f657e1a3ec9de26b76c1"
+  "sha256": "3df9a54645d3da8ac32bd4f179a2a925f52935b641001afc9d07508f1cc9a7a2"
 }

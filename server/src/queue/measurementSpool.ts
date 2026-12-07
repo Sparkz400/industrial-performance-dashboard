@@ -271,23 +271,31 @@ export function typeChanged(
   );
 }
 
-export function toMeasurementRow({ id, data }: SpoolEntry) {
-  const reportedStatusCode = data.statusCode ?? "Uncertain";
+/** True when a sample's time is more than 5 minutes after it was received. */
+function sourceClockFuture(data: OpcuaDataItem) {
   const receivedAt = data.receivedAt ? new Date(data.receivedAt) : null;
-  const times = [
-    new Date(data.timestamp),
-    ...(data.sourceTimestamp ? [new Date(data.sourceTimestamp)] : []),
-  ];
-  const future =
-    receivedAt != null &&
-    times.some((time) => time.getTime() > receivedAt.getTime() + 300_000);
-  const sourceClockState =
-    receivedAt == null ? "unknown" : future ? "future" : "not-future";
-  const statusCode = future
+  if (receivedAt == null) return null;
+  return [data.timestamp, data.sourceTimestamp ?? data.timestamp].some(
+    (time) => new Date(time).getTime() > receivedAt.getTime() + 300_000,
+  );
+}
+
+/** The quality a sample is stored with; live values and SPC use the same. */
+export function storedStatusCode(data: OpcuaDataItem) {
+  return sourceClockFuture(data)
     ? "BadSourceClock"
     : typeChanged(data)
       ? "BadTypeMismatch"
-      : reportedStatusCode;
+      : (data.statusCode ?? "Uncertain");
+}
+
+export function toMeasurementRow({ id, data }: SpoolEntry) {
+  const future = sourceClockFuture(data);
+  const sourceClockState =
+    future == null ? "unknown" : future ? "future" : "not-future";
+  const statusCode = storedStatusCode(data);
+  const reportedStatusCode = data.statusCode ?? "Uncertain";
+  const receivedAt = data.receivedAt ? new Date(data.receivedAt) : null;
   const numericValue =
     typeof data.value === "boolean" ? Number(data.value) : data.value;
   return {

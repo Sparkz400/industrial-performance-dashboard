@@ -1,4 +1,3 @@
-import React from 'react';
 import { Alert, Box, Chip, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useLanguage, useT } from '@/i18n';

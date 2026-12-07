@@ -20,6 +20,7 @@ export async function applyRetention(
   previewId: string,
   confirmRows: number,
   userId: number,
+  { scheduled = false } = {},
 ) {
   const connection = await manager.pool.connect();
   try {
@@ -50,11 +51,17 @@ export async function applyRetention(
       preview.created_by !== userId ||
       preview.rows !== confirmRows ||
       preview.policy_version !== policy?.version ||
-      Date.now() - new Date(preview.created_at).getTime() > 3600000
+      // The review expires before work starts. A schedule was accepted inside that hour,
+      // and a removal under way finishes in later batches however long it takes.
+      (!scheduled &&
+        Number(preview.deleted) === 0 &&
+        Date.now() - new Date(preview.created_at).getTime() > 3600000)
     )
       throw new ValidationError(
         "Preview expired or changed; create and review a new preview",
       );
+    let removed = 0;
+    const completedBefore = preview.completed === true;
     if (!preview.completed) {
       // Same lock as planning prevents a shift being added while its evidence is removed.
       await connection.query("SELECT pg_advisory_xact_lock($1::integer)", [
@@ -89,6 +96,7 @@ export async function applyRetention(
         batch,
       );
       const count = deleted.rows[0].count;
+      removed = count;
       preview.deleted += count;
       preview.completed = count < 5000;
       await connection.query(
@@ -102,7 +110,11 @@ export async function applyRetention(
         );
     }
     await connection.query("COMMIT");
-    return preview;
+    return {
+      ...preview,
+      removed,
+      completedNow: preview.completed === true && !completedBefore,
+    };
   } catch (error) {
     await connection.query("ROLLBACK");
     throw error;
@@ -167,8 +179,10 @@ async function keepStateAndCounterRollups(
 }
 
 export async function runRetentionSchedules() {
+  // Expired reviews that never started and were never scheduled; work under way keeps its rows.
   await manager.pool.query(
-    "DELETE FROM retention_preview_rows r USING retention_previews p WHERE r.preview_id=p.id AND p.created_at<now()-interval '1 hour'",
+    `DELETE FROM retention_preview_rows r USING retention_previews p WHERE r.preview_id=p.id AND p.created_at<now()-interval '1 hour'
+      AND p.deleted=0 AND NOT EXISTS (SELECT 1 FROM retention_schedules s WHERE s.preview_id=p.id AND s.status='scheduled')`,
   );
   const jobs = (
     await manager.pool.query(
@@ -182,29 +196,35 @@ export async function runRetentionSchedules() {
         job.preview_id,
         job.confirm_rows,
         job.created_by,
+        { scheduled: true },
       );
       // The scheduler acts for the administrator who scheduled the reviewed preview.
-      await auditLogService.recordEvent({
-        action: "retention.applied",
-        entityType: "machine",
-        entityId: job.machine_id,
-        message: `Scheduled removal ${job.id} removed ${result.deleted} of ${result.rows} reviewed measurements`,
-        metadata: {
-          scheduleId: job.id,
-          previewId: job.preview_id,
-          scheduledBy: job.created_by,
-          deleted: result.deleted,
-          completed: result.completed,
-        },
-      });
+      // A second process that finds the batch already done records nothing again.
+      if (result.removed > 0 || result.completedNow)
+        await auditLogService.recordEvent({
+          action: "retention.applied",
+          entityType: "machine",
+          entityId: job.machine_id,
+          message: `Scheduled removal ${job.id} removed ${result.deleted} of ${result.rows} reviewed measurements`,
+          metadata: {
+            scheduleId: job.id,
+            previewId: job.preview_id,
+            scheduledBy: job.created_by,
+            deleted: result.deleted,
+            completed: result.completed,
+          },
+        });
       if (result.completed)
         await manager.pool.query(
           "UPDATE retention_schedules SET status='completed' WHERE id=$1",
           [job.id],
         );
     } catch (error) {
+      // A refused review fails for good; a timeout or lost connection is retried next run.
       await manager.pool.query(
-        "UPDATE retention_schedules SET status='failed',error=$2 WHERE id=$1",
+        error instanceof ValidationError
+          ? "UPDATE retention_schedules SET status='failed',error=$2 WHERE id=$1"
+          : "UPDATE retention_schedules SET error=$2 WHERE id=$1 AND status='scheduled'",
         [job.id, error instanceof Error ? error.message : "Retention failed"],
       );
     }

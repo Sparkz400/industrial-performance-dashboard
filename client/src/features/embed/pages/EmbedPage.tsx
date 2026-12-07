@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Alert, Box, CircularProgress, Paper, Typography } from '@mui/material';
 import type { PublicSharedData, PublicSharedView } from '@performance-dashboard/shared';

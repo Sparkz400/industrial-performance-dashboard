@@ -1,6 +1,6 @@
 import { translate as t, useLanguage } from '@/i18n';
 /* eslint-disable security/detect-object-injection -- Dynamic keys below come from fixed field/role lists; imported profiles are validated by the API. */
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Alert,
   Box,
@@ -241,9 +241,12 @@ export default function CommissioningPanel() {
           select
           label={t('Machine to commission')}
           value={machineId}
+          // A pending check or suggestion belongs to the machine it was asked for.
+          disabled={busy}
           onChange={(e) => {
             setMachineId(e.target.value);
             setPreview(undefined);
+            setSuggested(undefined);
             setReviewed(false);
           }}
           sx={{ minWidth: 250 }}

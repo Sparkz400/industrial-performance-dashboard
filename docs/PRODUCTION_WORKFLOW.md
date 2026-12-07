@@ -116,7 +116,12 @@ state, uptime widgets and retention rollups treat a missing state signal as unkn
 Machines that publish JSON over MQTT are read through **Commission machine → MQTT
 sources** (administrators). A source names an `mqtts://` broker, its CA certificate
 (pinned; plain `mqtt://` is refused), an optional subscribe-only username and password
-(sealed like machine credentials and never returned) and up to 50 mappings. Each
+(sealed like machine credentials and never returned) and up to 50 mappings. The broker
+URL itself may not carry a username, password or query options, because every signed-in
+user can see it with the readings. A source saved before this rule has its URL
+credentials moved into the sealed fields at the next start (outside recovery mode); its
+URL, also in its stored readings, keeps only scheme, host and port. Rotate such a broker
+password, because it was visible before. Each
 mapping ties one **exact topic** to one signal key with JSON pointers to the value and
 to the source timestamp. Wildcards, `$` system topics and keys that already have
 another source are refused. The broker's ACL should allow this client to subscribe to
@@ -124,11 +129,15 @@ those topics only and to publish nothing.
 
 The collector holding the collector lock subscribes with QoS 1 and a persistent session
 (MQTT 3.1.1) and never publishes. A message is acknowledged to the broker only after its
-readings are in the durable spool; if storage fails, the broker redelivers it. Each
+readings are in the durable spool; if storage fails, the collector drops the connection
+so the broker redelivers it in order after reconnecting. Each
 reading's identity is derived from source, signal, source time and value, so a
 redelivered or repeated message is stored once, in the spool and in PostgreSQL. Late
-readings keep their source time. A message without a readable source timestamp, a
-non-JSON payload, a payload over 16 KiB or an unmapped topic is refused and counted
+readings keep their source time and are stored, but a reading older than the one shown
+does not replace the live value. After 30 s without a newer reading the live value
+follows again, so a device whose clock was set back is not hidden. A message without a readable source timestamp, a
+non-JSON payload, a payload over 16 KiB or an unmapped topic is refused and counted.
+A numeric timestamp must be in milliseconds; Unix seconds (below 10^11) are refused
 (no time, no sample); a missing value or one of the wrong type is stored as a bad sample. Time without
 messages stays unknown. The status line shows connection state, readings received,
 refused messages and the last refusal (`test-mqtt-ingestion.mjs`).
@@ -200,7 +209,7 @@ rates use actual source elapsed time and a maximum gap. A first sample or a bad
 predecessor cannot establish a change rate. Bad data suspends evaluation and marks
 an existing incident's input unknown. Acknowledgment records the signed-in actor;
 only a subsequent good, non-triggering measurement resolves the incident.
-Manual clear/resolve returns 409. Plant-scoped legacy rules are not evaluated
+There is no manual clear or resolve endpoint. Plant-scoped legacy rules are not evaluated
 because plant-to-machine authorization is not implemented; migrate them to an
 explicit machine or an all-machine rule. Rules are applied as configured when
 processing resumes; historical configuration revision replay remains unqualified.

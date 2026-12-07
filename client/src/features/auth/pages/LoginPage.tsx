@@ -1,5 +1,5 @@
 import { translate as t, useLanguage } from '@/i18n';
-import React, { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { API_BASE_URL } from '@/config/config';
 import {
   Box,

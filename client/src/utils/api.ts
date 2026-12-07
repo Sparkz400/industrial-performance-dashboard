@@ -45,10 +45,12 @@ const handleResponse = async (response: Response): Promise<unknown> => {
     throw Object.assign(new Error(message), { status: response.status });
   }
 
+  // A body can be read once: CSV and other text responses fall back to the raw text.
+  const text = await response.text();
   try {
-    return await response.json();
+    return JSON.parse(text);
   } catch (_e) {
-    return await response.text();
+    return text;
   }
 };
 

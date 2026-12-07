@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Alert,
   MenuItem,
@@ -67,7 +67,7 @@ export default function ReliabilityPanel({ machineId }: { machineId: number }) {
   const row = (name: string, r: Reliability) => (
     <TableRow key={name}>
       <TableCell>{name}</TableCell>
-      <TableCell>{r.failures}</TableCell>
+      <TableCell>{r.profiled === false ? unknown : r.failures}</TableCell>
       <TableCell>{hours(r.mtbfSeconds, unknown)}</TableCell>
       <TableCell>{hours(r.mttrSeconds, unknown)}</TableCell>
       <TableCell>{r.complete ? t('Complete') : t('Gaps in data')}</TableCell>

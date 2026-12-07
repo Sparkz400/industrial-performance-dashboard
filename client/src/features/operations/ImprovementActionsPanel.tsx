@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   Alert,
   Box,
@@ -25,7 +25,7 @@ interface SideContext {
   shifts: number;
   scheduledHours: number;
   productMix: Record<string, number>;
-  meterCoverage: number;
+  meterCoverage: number | null;
 }
 interface Action {
   id: number;
@@ -235,7 +235,9 @@ export default function ImprovementActionsPanel({ machineId }: { machineId: numb
                   {label}: {side.shifts} {t('shifts', 'Schichten')},{' '}
                   {number(side.scheduledHours, 1)} {t('scheduled hours', 'geplante Stunden')},{' '}
                   {t('mix', 'Mix')} {mix(side)}, {t('meter coverage', 'Zählerabdeckung')}{' '}
-                  {(side.meterCoverage * 100).toFixed(0)}%
+                  {side.meterCoverage == null
+                    ? t('unknown', 'unbekannt')
+                    : `${(side.meterCoverage * 100).toFixed(0)}%`}
                 </Typography>
               ))}
             {action.evaluation && (

@@ -9,6 +9,7 @@ import {
   FormControl,
   Typography,
 } from '@mui/material';
+import type { AlertCondition } from '@performance-dashboard/shared';
 
 export interface AlertRuleFormValues {
   name: string;
@@ -39,15 +40,20 @@ interface AlertRuleFormProps {
   machines?: Machine[];
 }
 
-const CONDITIONS = [
+// One label per condition the server evaluates ("outside" is the same test as "range").
+const CONDITIONS: { value: Exclude<AlertCondition, 'outside'>; label: string }[] = [
   { value: 'gt', label: 'Greater Than' },
+  { value: 'gte', label: 'Greater Than or Equal To' },
   { value: 'lt', label: 'Less Than' },
+  { value: 'lte', label: 'Less Than or Equal To' },
   { value: 'eq', label: 'Equal To' },
   { value: 'neq', label: 'Not Equal To' },
+  { value: 'between', label: 'Inside Range' },
   { value: 'range', label: 'Outside Range' },
   { value: 'rate_of_change', label: 'Rate of Change' },
   { value: 'state_change', label: 'State Change' },
 ];
+const RANGE_CONDITIONS = ['between', 'outside', 'range'];
 
 const SEVERITIES = ['critical', 'high', 'medium', 'low', 'info'];
 
@@ -109,8 +115,14 @@ const AlertRuleForm: React.FC<AlertRuleFormProps> = ({
     if (values.condition !== 'state_change' && values.threshold === '') {
       newErrors.threshold = 'Threshold is required';
     }
-    if (values.condition === 'range' && values.thresholdHigh === '') {
+    if (RANGE_CONDITIONS.includes(values.condition) && values.thresholdHigh === '') {
       newErrors.thresholdHigh = 'High threshold is required for range condition';
+    } else if (
+      RANGE_CONDITIONS.includes(values.condition) &&
+      values.threshold !== '' &&
+      Number(values.thresholdHigh) < values.threshold
+    ) {
+      newErrors.thresholdHigh = 'High threshold must not be below the threshold';
     }
     if (values.condition === 'rate_of_change' && values.rateWindowSeconds === '') {
       newErrors.rateWindowSeconds = 'Rate window is required for rate of change condition';
@@ -209,7 +221,7 @@ const AlertRuleForm: React.FC<AlertRuleFormProps> = ({
           required
         />
       )}
-      {values.condition === 'range' && (
+      {RANGE_CONDITIONS.includes(values.condition) && (
         <TextField
           label="Threshold High"
           type="number"

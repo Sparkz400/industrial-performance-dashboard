@@ -58,8 +58,9 @@ export interface ComplianceStats {
   signedEventsLast30Days: number;
   eventsWithoutReasonLast30Days: number;
   eventsWithReasonLast30Days: number;
-  signatureCoverage: number;
-  reasonCoverage: number;
+  /** null: no events in the period, so coverage is unknown. */
+  signatureCoverage: number | null;
+  reasonCoverage: number | null;
   byAction: Array<{ action: string; count: number }>;
   byEntityType: Array<{ entityType: string; count: number }>;
   recentEvents: ComplianceLogEntry[];
@@ -78,34 +79,25 @@ export interface ReportRequest {
   format: 'csv' | 'json';
 }
 
-export interface VerifySignatureRequest {
-  logId: number;
-  password: string;
-}
-
-export interface VerifySignatureResult {
-  valid: boolean;
-  message: string;
-}
-
 export interface DashboardVersion {
   version: number;
   dashboardId: string;
-  description: string;
-  createdBy: string;
+  name: string;
+  changeDescription: string | null;
+  createdBy: number | null;
   createdAt: string;
-  data: Record<string, unknown>;
 }
 
+type DiffWidget = { id?: string; title?: string };
+
+/** The server's comparison of two saved versions. */
 export interface DashboardDiff {
   versionA: number;
   versionB: number;
-  changes: Array<{
-    path: string;
-    type: 'added' | 'removed' | 'modified';
-    oldValue?: unknown;
-    newValue?: unknown;
-  }>;
+  widgetsAdded: DiffWidget[];
+  widgetsRemoved: DiffWidget[];
+  widgetsModified: Array<{ id: string; before: DiffWidget; after: DiffWidget }>;
+  layoutChanges: { before: unknown; after: unknown } | null;
 }
 
 // ── Query Keys ─────────────────────────────────────────────────────────────
@@ -153,16 +145,6 @@ export function useComplianceLogs(filters: ComplianceLogFilters = {}) {
         logs: ComplianceLogEntry[];
         total: number;
       }>,
-  });
-}
-
-/**
- *
- */
-export function useVerifySignature() {
-  return useMutation({
-    mutationFn: (data: VerifySignatureRequest) =>
-      api.post(API_ENDPOINTS.compliance.verifySignature, data) as Promise<VerifySignatureResult>,
   });
 }
 
@@ -248,20 +230,6 @@ export function useComplianceConfig() {
   return useQuery({
     queryKey: complianceKeys.config(),
     queryFn: () => api.get(API_ENDPOINTS.compliance.config) as Promise<ComplianceConfig>,
-  });
-}
-
-/**
- *
- */
-export function useUpdateComplianceConfig() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (config: Partial<ComplianceConfig>) =>
-      api.put(API_ENDPOINTS.compliance.config, config) as Promise<ComplianceConfig>,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: complianceKeys.config() });
-    },
   });
 }
 

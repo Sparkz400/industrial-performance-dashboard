@@ -5,7 +5,7 @@ import { opcuaEmitter } from "./opc-ua/opcuaClient.js";
 import opcuaConnectionManager from "./opc-ua/services/opcuaConnectionManager.js";
 import multiMachineManager from "./opc-ua/services/multiMachineManager.js";
 import opcuaQueueWorker from "./queue/opcuaQueueWorker.js";
-import { typeChanged } from "./queue/measurementSpool.js";
+import { storedStatusCode } from "./queue/measurementSpool.js";
 import statusManager from "./utils/status.js";
 import StatusConstants from "./utils/statusConstants.js";
 import logger from "./utils/logger.js";
@@ -129,9 +129,15 @@ export function setupOpcuaBridge({
         return;
       }
       // Live values and SPC see the same quality the stored row will have.
-      const data = typeChanged(received)
-        ? { ...received, statusCode: "BadTypeMismatch" }
-        : received;
+      // The spool stamps receipt time on enqueue; live data uses now.
+      const statusCode = storedStatusCode({
+        ...received,
+        receivedAt: received.receivedAt ?? new Date(),
+      });
+      const data =
+        statusCode === received.statusCode
+          ? received
+          : { ...received, statusCode };
       opcuaService.broadcastNodeChange(data);
       opcuaDataPointsReceived.inc({
         machine_id: String(data.machineId || "default"),

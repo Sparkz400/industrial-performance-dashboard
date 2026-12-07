@@ -1,4 +1,3 @@
-import React from 'react';
 import { Alert, Button, Paper, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import type { ConnectionDiagnostics } from '@performance-dashboard/shared';

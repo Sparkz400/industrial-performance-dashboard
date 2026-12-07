@@ -107,8 +107,8 @@ const utf8 = (f: Field) =>
   new TextDecoder("utf-8", { fatal: true }).decode(wired(f, 2) as Buffer);
 const millis = (f: Field) => {
   const value = uint(f);
-  if (value > BigInt(Number.MAX_SAFE_INTEGER))
-    throw new Error("Timestamp out of range");
+  // 8.64e15 ms is the largest time a Date can hold.
+  if (value > 8_640_000_000_000_000n) throw new Error("Timestamp out of range");
   return Number(value);
 };
 
@@ -229,10 +229,11 @@ export function metricValue(
     return datatype === 7 ? raw : undefined;
   }
   if (value.kind === "long") {
+    // Sparkplug 3.0 encoders (Eclipse Tahu among them) carry UInt32 in long_value.
     const n =
       datatype === 4
         ? BigInt.asIntN(64, value.raw)
-        : datatype === 8
+        : datatype === 8 || (datatype === 7 && value.raw <= 0xffffffffn)
           ? value.raw
           : null;
     return n !== null &&
@@ -512,7 +513,8 @@ export function parseSparkplugMessage(
   let scope = node.node;
   if (deviceId !== null) {
     scope = node.devices.get(deviceId) ?? unborn();
-    node.devices.set(deviceId, scope);
+    // Unmapped devices are not kept, so changing device ids cannot grow the state.
+    if (scoped.length) node.devices.set(deviceId, scope);
   }
   if (type === "DBIRTH") born(scope, decoded.metrics);
   if (type === "DDEATH") {
