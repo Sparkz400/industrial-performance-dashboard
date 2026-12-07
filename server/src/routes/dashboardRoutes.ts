@@ -88,12 +88,29 @@ router.post(
       req: Request<DashboardIdParams, unknown, DashboardBody>,
       res: Response,
     ) => {
-      const existing = await dashboardService
-        .getDashboardById(req.params.id)
-        .catch(() => null);
       const dashboard = await dashboardService.saveDashboard({
         ...req.body,
         id: req.params.id,
+        createdBy: req.session?.userId ?? null,
+        // Written in the save's transaction, with the exact state before it.
+        afterSave: (tx, saved, before) =>
+          complianceService
+            .recordComplianceEvent(
+              {
+                action: "dashboard.saved",
+                entityType: "dashboard",
+                entityId: saved.id,
+                entityName: saved.name,
+                message: `Saved dashboard "${saved.name}"`,
+                reasonForChange: req.body.reasonForChange ?? null,
+                electronicSignature: req.body.electronicSignature ?? null,
+                snapshotBefore: before,
+                snapshotAfter: { widgets: saved.widgets, layout: saved.layout },
+              },
+              getComplianceActor(req),
+              tx,
+            )
+            .then(() => {}),
       });
       const actor = getAuditActor(req);
       await auditLogService.recordEvent(
@@ -113,26 +130,6 @@ router.post(
           },
         },
         actor,
-      );
-      // Record compliance event with before/after snapshots
-      await complianceService.recordComplianceEvent(
-        {
-          action: "dashboard.saved",
-          entityType: "dashboard",
-          entityId: dashboard.id,
-          entityName: dashboard.name,
-          message: `Saved dashboard "${dashboard.name}"`,
-          reasonForChange: req.body.reasonForChange ?? null,
-          electronicSignature: req.body.electronicSignature ?? null,
-          snapshotBefore: existing
-            ? { widgets: existing.widgets, layout: existing.layout }
-            : null,
-          snapshotAfter: {
-            widgets: dashboard.widgets,
-            layout: dashboard.layout,
-          },
-        },
-        getComplianceActor(req),
       );
       res.json(dashboard);
     },

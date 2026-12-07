@@ -1,14 +1,10 @@
 import type {
   UserRole,
-  SecurityMode,
   NotificationType,
   NotificationSeverity,
   TimeRangePreset,
-  ExportFormat,
   AlarmSeverity,
   AlarmStatus,
-  AlarmCondition,
-  AggregateResolution,
 } from "./enums.js";
 
 // ===== Auth / User Types =====
@@ -182,23 +178,6 @@ export interface Notification {
 
 // ===== Alarm Types =====
 
-export interface AlarmRule {
-  id: number;
-  machineId: number;
-  nodeKey: string;
-  name: string;
-  severity: AlarmSeverity;
-  condition: AlarmCondition;
-  threshold: number;
-  hysteresis: number;
-  cooldownSeconds: number;
-  debounceSeconds: number;
-  clearDebounceSeconds: number;
-  isActive: boolean;
-  createdAt: string;
-  updatedAt: string;
-}
-
 export interface Alarm {
   id: number;
   ruleId: number;
@@ -214,18 +193,6 @@ export interface Alarm {
   acknowledgedAt: string | null;
   clearedAt: string | null;
   acknowledgedBy: number | null;
-}
-
-// ===== Aggregate Types =====
-
-export interface AggregateDataPoint {
-  bucket: string;
-  nodeKey: string;
-  machineId: number | null;
-  avgValue: number;
-  minValue: number;
-  maxValue: number;
-  sampleCount: number;
 }
 
 // ===== Annotation =====
@@ -354,22 +321,6 @@ export interface CustomWidgetRegistration {
 }
 
 // ===== Compliance Audit Trail (21 CFR Part 11) =====
-
-export interface ElectronicSignature {
-  userId: number;
-  username: string;
-  signedAt: string;
-  passwordVerified: boolean;
-}
-
-export interface ComplianceAuditEntry extends AuditLogEntry {
-  reasonForChange: string | null;
-  electronicSignature: ElectronicSignature | null;
-  snapshotBefore: unknown | null;
-  snapshotAfter: unknown | null;
-  checksum: string;
-  previousChecksum: string | null;
-}
 
 export interface DashboardVersion {
   id: number;
@@ -578,41 +529,6 @@ export interface DigitalTwinInstance {
   updatedAt: string;
 }
 
-export interface TwinLiveData {
-  instanceId: number;
-  values: Record<string, { value: unknown; timestamp: string }>;
-}
-
-// ===== Edge Gateway =====
-
-export interface EdgeSyncStatus {
-  isEdgeMode: boolean;
-  cloudReachable: boolean;
-  syncQueueDepth: number;
-  lastSuccessfulSync: string | null;
-  lastSyncError: string | null;
-  retryingCount: number;
-}
-
-export interface EdgeConfig {
-  cloudUrl: string | null;
-  syncIntervalMs: number;
-  syncBatchSize: number;
-  dataRetentionDays: number;
-  lightweightMode: boolean;
-}
-
-export interface EdgeIngestPayload {
-  edgeId: string;
-  items: Array<{
-    tableName: string;
-    operation: string;
-    recordId: string;
-    payload: unknown;
-    originalTimestamp: string;
-  }>;
-}
-
 // ===== Plant / Multi-tenant Types =====
 
 export interface Plant {
@@ -624,14 +540,6 @@ export interface Plant {
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
-}
-
-export interface PlantMembership {
-  id: number;
-  userId: number;
-  plantId: number;
-  role: string;
-  createdAt: string;
 }
 
 // ===== OEE Types =====
@@ -648,45 +556,29 @@ export interface OeeConfig {
   goodCountNodeKey: string | null;
   rejectCountNodeKey: string | null;
   manualEntryEnabled: boolean;
-  plannedProductionHoursPerDay: number;
   createdAt: string;
   updatedAt: string;
-}
-
-export interface OeeManualEntry {
-  id: number;
-  machineId: number;
-  date: string;
-  productionCount: number | null;
-  goodCount: number | null;
-  rejectCount: number | null;
-  plannedDowntimeMinutes: number;
-  notes: string | null;
-  createdBy: number | null;
-  createdAt: string;
-}
-
-export interface OeeResult {
-  availability: number;
-  performance: number;
-  quality: number;
-  oee: number;
-  runningTimeMinutes: number;
-  plannedTimeMinutes: number;
-  totalCount: number | null;
-  goodCount: number | null;
-  rejectCount: number | null;
-  timestamp: string;
-  machineId: number;
-  machineName?: string;
 }
 
 // ===== Alert Types =====
 
 export type AlertSeverity = "critical" | "high" | "medium" | "low" | "info";
 export type AlertStatus = "active" | "acknowledged" | "resolved" | "silenced";
-export type AlertCondition =
-  "gt" | "lt" | "eq" | "neq" | "range" | "rate_of_change" | "state_change";
+/** Every alarm condition the evaluator supports; "range" and "outside" are the same test. */
+export const ALERT_CONDITIONS = [
+  "gt",
+  "gte",
+  "lt",
+  "lte",
+  "eq",
+  "neq",
+  "between",
+  "outside",
+  "range",
+  "rate_of_change",
+  "state_change",
+] as const;
+export type AlertCondition = (typeof ALERT_CONDITIONS)[number];
 
 export interface AlertRule {
   id: number;
@@ -705,35 +597,6 @@ export interface AlertRule {
   cooldownSeconds: number;
   debounceSeconds: number;
   clearDebounceSeconds: number;
-  isActive: boolean;
-  createdBy: number | null;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface AlertHistoryEntry {
-  id: number;
-  ruleId: number | null;
-  ruleName: string | null;
-  machineId: number | null;
-  nodeKey: string | null;
-  triggerValue: number | null;
-  threshold: number | null;
-  severity: AlertSeverity | null;
-  status: AlertStatus;
-  message: string | null;
-  acknowledgedBy: number | null;
-  acknowledgedAt: string | null;
-  resolvedAt: string | null;
-  metadata: Record<string, unknown>;
-  createdAt: string;
-}
-
-export interface NotificationChannel {
-  id: number;
-  name: string;
-  type: "email" | "slack" | "teams" | "sms" | "in_app";
-  config: Record<string, unknown>;
   isActive: boolean;
   createdBy: number | null;
   createdAt: string;
@@ -773,20 +636,6 @@ export interface ReportSchedule {
   createdBy: number | null;
   createdAt: string;
   updatedAt: string;
-}
-
-export interface ReportHistoryEntry {
-  id: number;
-  scheduleId: number | null;
-  templateId: number | null;
-  scheduleName: string | null;
-  status: "generating" | "completed" | "failed";
-  filePath: string | null;
-  fileSize: number | null;
-  error: string | null;
-  generatedAt: string;
-  completedAt: string | null;
-  metadata: Record<string, unknown>;
 }
 
 // ===== Trending Types =====

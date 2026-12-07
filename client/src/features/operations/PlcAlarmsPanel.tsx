@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Alert, Box, Button, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useLanguage, useT } from '@/i18n';
@@ -13,6 +13,7 @@ interface PlcAlarms {
     refreshCalls?: number;
     lastError?: string | null;
     pending?: number;
+    quarantined?: number;
   } | null;
   events: {
     id: number;
@@ -64,6 +65,8 @@ export default function PlcAlarmsPanel({ machineId }: { machineId: number }) {
           {data.status?.state ? ` · ${data.status.state}` : ''}
           {!!data.status?.pending &&
             ` · ${data.status.pending} ${t('pending storage', 'Speicherung ausstehend')}`}
+          {!!data.status?.quarantined &&
+            ` · ${data.status.quarantined} ${t('refused by the database, kept on disk', 'von der Datenbank abgelehnt, auf Datenträger behalten')}`}
           {data.status?.lastError ? ` · ${data.status.lastError}` : ''}
         </Typography>
       )}

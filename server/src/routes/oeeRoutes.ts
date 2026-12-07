@@ -32,7 +32,6 @@ const oeeConfigSchema = Joi.object({
   goodCountNodeKey: Joi.string().allow(null, "").default(null),
   rejectCountNodeKey: Joi.string().allow(null, "").default(null),
   manualEntryEnabled: Joi.boolean().default(false),
-  plannedProductionHoursPerDay: Joi.number().min(0).max(24).default(24),
 });
 
 const oeeQuerySchema = Joi.object({
@@ -53,7 +52,6 @@ const manualEntrySchema = Joi.object({
   productionCount: Joi.number().integer().min(0).allow(null).default(null),
   goodCount: Joi.number().integer().min(0).allow(null).default(null),
   rejectCount: Joi.number().integer().min(0).allow(null).default(null),
-  plannedDowntimeMinutes: Joi.number().integer().min(0).allow(null).default(0),
   notes: Joi.string().allow(null, "").default(null),
 });
 

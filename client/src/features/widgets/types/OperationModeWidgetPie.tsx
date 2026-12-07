@@ -1,5 +1,5 @@
 /* eslint-disable security/detect-object-injection -- State names and indices come only from the fixed state list below. */
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Alert, Box, MenuItem, TextField, Typography, LinearProgress } from '@mui/material';
 import type { WidgetConfig } from '@/types';
 import { useWidgetEvidence } from '../hooks/useWidgetEvidence';

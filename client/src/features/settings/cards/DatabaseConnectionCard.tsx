@@ -1,4 +1,3 @@
-import React from 'react';
 import { Box, Chip, Typography } from '@mui/material';
 import { ButtonLoader } from '@/shared/components/loading/index';
 import { useT } from '@/i18n';

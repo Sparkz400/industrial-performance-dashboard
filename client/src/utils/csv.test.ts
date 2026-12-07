@@ -13,6 +13,11 @@ describe('csvCell', () => {
     expect(csvCell(-5)).toBe('"-5"');
   });
 
+  it('writes dates as ISO text and objects as JSON', () => {
+    expect(csvCell(new Date('2026-12-07T08:00:00Z'))).toBe('"2026-12-07T08:00:00.000Z"');
+    expect(csvCell({ a: 1 })).toBe('"{""a"":1}"');
+  });
+
   it('keeps unknown values empty rather than writing null', () => {
     expect(csvCell(null)).toBe('""');
     expect(csvCell(undefined)).toBe('""');

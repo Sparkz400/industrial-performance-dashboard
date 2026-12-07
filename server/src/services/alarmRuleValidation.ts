@@ -1,5 +1,6 @@
 import type { NewAlertRule } from "../database/schema.js";
 import { ValidationError } from "../utils/errors.js";
+import { ALERT_CONDITIONS } from "@performance-dashboard/shared";
 
 export function validateAlarmRule(rule: NewAlertRule): void {
   for (const duration of [
@@ -22,20 +23,7 @@ export function validateAlarmRule(rule: NewAlertRule): void {
     throw new ValidationError(
       "Plant-scoped rules are unavailable; select a machine or all machines",
     );
-  const conditions = [
-    "gt",
-    "gte",
-    "lt",
-    "lte",
-    "eq",
-    "neq",
-    "between",
-    "outside",
-    "range",
-    "rate_of_change",
-    "state_change",
-  ];
-  if (!conditions.includes(rule.condition))
+  if (!(ALERT_CONDITIONS as readonly string[]).includes(rule.condition))
     throw new ValidationError("Unsupported alarm condition");
   if (
     rule.condition !== "state_change" &&

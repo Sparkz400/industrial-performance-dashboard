@@ -130,31 +130,12 @@ export interface EdgeSyncStatusEvent {
 
 // ===== Alert Socket Payloads =====
 
-import type { AlertHistoryEntry } from "./domain-types.js";
-
-export type { AlertHistoryEntry };
-
 export interface AcknowledgeAlertPayload {
   id: number;
   userId?: number;
 }
 
 // ===== Socket.io Typed Event Maps =====
-
-// ===== Alert Engine Notification (Tier 1) =====
-
-export interface AlertNotification {
-  alertId: number;
-  ruleId: number;
-  ruleName: string;
-  severity: string;
-  message: string;
-  machineId: number | null;
-  nodeKey: string;
-  value: number;
-  threshold: number | null;
-  timestamp: string;
-}
 
 /** Events emitted from server to client */
 export interface ServerToClientEvents {

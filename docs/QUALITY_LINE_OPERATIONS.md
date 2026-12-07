@@ -131,9 +131,26 @@ rewrite the whole chain, which only an external copy reveals.
 An electronic signature is recorded only when a request carries the signer's password
 and a meaning (`authored`, `reviewed` or `approved`); the server verifies the password
 and records who, when and the meaning, never the password. Signature metadata sent by a
-client is refused. Signatures are not yet required for any action, and the
+client is refused. Wrong passwords on signed saves count toward the same limit as
+`/compliance/verify-signature` (10 failures per user in 15 minutes). Signatures are not yet required for any action, and the
 application makes no 21 CFR Part 11 or EU Annex 11 claim; that needs a separate
 validation programme (`test-compliance-audit.mjs`).
+
+Audit exports and compliance reports hold at most 10,000 entries; a larger match is
+refused with a request to narrow the date range rather than cut short. Coverage is
+shown as unknown when the period has no entries. The integrity check reads the chain
+in batches of 1,000, so its memory use does not grow with the log. A date-only end
+date includes that whole day; report dates are UTC.
+
+Every dashboard save writes a numbered version in the same transaction, so the
+**Versions** tab lists and compares them. The dashboard saves after each edit, so a save
+without a reason within 2 minutes of the same user's last unnamed version updates that
+version, and a save without changes adds none. A version with a reason (a signed save or a
+restore) never changes. Restoring a version saves it as a new version and records a
+compliance entry with the state before and after, an optional reason and an optional
+signature. The compliance entry of a save or restore commits in the same transaction: if
+it cannot be written, the change is not saved. A restore without a reason is recorded without one, so it counts
+as missing in reason coverage.
 
 ## Production-line investigations
 
@@ -214,11 +231,14 @@ Current batches, shift evidence and active maintenance evidence are protected.
 Retention never schedules itself. An administrator reviews an exact preview and
 can apply it immediately or schedule it before its one-hour expiry. The preview
 stores exact row identities, as well as count/policy/actor. The worker rechecks
-protection, policy, actor and expiry before each bounded 5,000-row transaction.
-Rows newly eligible after review are excluded. Expired/changed jobs fail closed;
-there is no recurring blanket delete permission. Hourly quality summaries remain,
-while raw deletion requires a backup for recovery. Preview membership is removed
-after completion or expiry. Scheduled jobs appear in the storage response.
+protection, policy and actor before each bounded 5,000-row transaction; the
+one-hour expiry applies before the first removal, so a large reviewed removal
+finishes in later batches. Rows newly eligible after review are excluded.
+Changed reviews fail closed; a timeout or lost connection keeps the job scheduled
+for the next run. There is no recurring blanket delete permission. Hourly quality
+summaries remain, while raw deletion requires a backup for recovery. Preview
+membership is removed after completion, or after expiry when no removal started.
+Scheduled jobs appear in the storage response.
 
 ## Reproducible offline distribution
 

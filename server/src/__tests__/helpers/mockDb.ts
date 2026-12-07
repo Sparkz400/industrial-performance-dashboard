@@ -121,15 +121,3 @@ vi.mock("../../utils/logger.js", () => ({
     middleware: (_req: any, _res: any, next: any) => next(),
   },
 }));
-
-vi.mock("../../opc-ua/services/certificateLogsService.js", () => ({
-  default: {
-    getListedCertificates: async () => [],
-    getRejectedCertificates: async () => [],
-    trustCertificate: async () => {},
-    acceptRejectedCertificate: async () => {},
-    regenerateClientCertificate: async () => {},
-    getClientCertificateInfo: async () => null,
-    getSecurityOptions: () => [],
-  },
-}));

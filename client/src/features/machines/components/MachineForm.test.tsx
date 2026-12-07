@@ -49,7 +49,6 @@ it('requires name and IP and reports a server save failure', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Add' }));
   expect(await screen.findByText('Cannot save machine')).toBeVisible();
 });
-import React from 'react';
 
 it('rejects invalid ports without submitting or discarding the draft', async () => {
   const save = vi.fn();

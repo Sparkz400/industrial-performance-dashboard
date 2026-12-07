@@ -90,6 +90,23 @@ without polling, even when the enable flag was saved. Review the destination and
 firewall before explicit activation. Never replace a lost key with an unrelated
 identity: restore the matched certificate/key backup and review trust on renewal.
 
+## Certificate renewal
+
+The gateway certificate is valid for 365 days. When fewer than 30 days remain, the
+next gateway start renews it with the same private key, writes the new `gateway.pem`
+and logs a warning. The fingerprint changes, so the dashboard refuses the renewed
+certificate until an administrator reviews its fingerprint against `gateway.pem`
+and trusts it under **Settings → Certificates**. Until then the gateway machine's
+readings stay unknown. A gateway that runs without restart past its expiry date stops
+being trusted; restart it within the last 30 days. The trusted list shows the days
+remaining.
+
+The app's own client certificate is also valid for 365 days and is not renewed
+automatically, because every machine must trust a new one. The Certificates page
+shows its expiry and warns 30 days ahead. If it has expired, the server still starts
+but skips the integrated gateway: regenerate the certificate, trust it on each
+machine and restart the server so the gateway trusts it too.
+
 ## Mapping and measurement contract
 
 - Addresses are **zero-based offsets**, not printed 40001-style reference numbers.

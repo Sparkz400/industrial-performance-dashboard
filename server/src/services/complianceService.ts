@@ -1,5 +1,5 @@
 import bcrypt from "bcrypt";
-import { eq, sql, gte, isNotNull, isNull, count, and } from "drizzle-orm";
+import { eq, sql, gte, isNull, count, and } from "drizzle-orm";
 
 import type { Request } from "express";
 import {
@@ -11,6 +11,7 @@ import { users, complianceAuditLogs } from "../database/schema.js";
 import logger from "../utils/logger.js";
 import config from "../config/config.js";
 import { ValidationError, NotFoundError } from "../utils/errors.js";
+import { csvCell } from "@performance-dashboard/shared";
 
 export interface ComplianceActor {
   userId?: number;
@@ -52,6 +53,9 @@ function parseDate(value: string | undefined, label: string): Date | undefined {
     throw new ValidationError(`Invalid ${label}`);
   }
 
+  // A date-only end (UTC) includes that whole day.
+  if (label === "dateTo" && /^\d{4}-\d{2}-\d{2}$/.test(value))
+    return new Date(parsed.getTime() + 86_400_000 - 1);
   return parsed;
 }
 
@@ -87,16 +91,24 @@ export function getComplianceActor(
   };
 }
 
-/** One CSV cell; text that starts like a formula must not run when the export is opened. */
-export function escapeCSV(value: unknown): string {
-  const raw = value === null || value === undefined ? "" : String(value);
-  const str =
-    typeof value === "string" && /^[=+@\-\t\r]/.test(raw) ? `'${raw}` : raw;
-  if (/[,"\n\r]/.test(str) || str !== raw) {
-    return `"${str.replace(/"/g, '""')}"`;
-  }
-  return str;
+/** Rows one export may hold; beyond it the caller narrows the range instead of losing rows. */
+const EXPORT_LIMIT = 10000;
+
+async function allLogs(filters: Omit<ComplianceAuditListFilters, "limit">) {
+  const logs = await complianceAuditRepository.list({
+    ...filters,
+    limit: EXPORT_LIMIT + 1,
+  });
+  if (logs.length > EXPORT_LIMIT)
+    throw new ValidationError(
+      `More than ${EXPORT_LIMIT} audit entries match; narrow the date range.`,
+    );
+  return logs;
 }
+
+/** Percentage of records that pass; unknown (null) when there are no records. */
+const coverage = (part: number, total: number) =>
+  total > 0 ? Math.round((part / total) * 100) : null;
 
 function formatAuditCsv(logs: Record<string, unknown>[]): string {
   const headers = [
@@ -116,17 +128,7 @@ function formatAuditCsv(logs: Record<string, unknown>[]): string {
     "createdAt",
   ];
 
-  const rows = logs.map((log) =>
-    headers
-      .map((h) => {
-        const val = log[h];
-        if (h === "electronicSignature" && val) {
-          return escapeCSV(JSON.stringify(val));
-        }
-        return escapeCSV(val);
-      })
-      .join(","),
-  );
+  const rows = logs.map((log) => headers.map((h) => csvCell(log[h])).join(","));
 
   return [headers.join(","), ...rows].join("\n");
 }
@@ -135,27 +137,31 @@ export const complianceService = {
   async recordComplianceEvent(
     input: ComplianceEventInput,
     actor: ComplianceActor = {},
+    tx?: Parameters<typeof complianceAuditRepository.create>[1],
   ) {
     try {
-      return await complianceAuditRepository.create({
-        action: input.action,
-        entityType: input.entityType,
-        entityId:
-          input.entityId === null || input.entityId === undefined
-            ? null
-            : String(input.entityId),
-        entityName: input.entityName ?? null,
-        message: input.message,
-        metadata: input.metadata ?? {},
-        userId: actor.userId ?? null,
-        username: actor.username ?? null,
-        userRole: actor.userRole ?? null,
-        ipAddress: actor.ipAddress ?? null,
-        reasonForChange: input.reasonForChange ?? null,
-        electronicSignature: input.electronicSignature ?? null,
-        snapshotBefore: input.snapshotBefore ?? null,
-        snapshotAfter: input.snapshotAfter ?? null,
-      });
+      return await complianceAuditRepository.create(
+        {
+          action: input.action,
+          entityType: input.entityType,
+          entityId:
+            input.entityId === null || input.entityId === undefined
+              ? null
+              : String(input.entityId),
+          entityName: input.entityName ?? null,
+          message: input.message,
+          metadata: input.metadata ?? {},
+          userId: actor.userId ?? null,
+          username: actor.username ?? null,
+          userRole: actor.userRole ?? null,
+          ipAddress: actor.ipAddress ?? null,
+          reasonForChange: input.reasonForChange ?? null,
+          electronicSignature: input.electronicSignature ?? null,
+          snapshotBefore: input.snapshotBefore ?? null,
+          snapshotAfter: input.snapshotAfter ?? null,
+        },
+        tx,
+      );
     } catch (error) {
       logger.warn(
         `[ComplianceAudit] Failed to record ${input.entityType}.${input.action}: ${
@@ -196,7 +202,7 @@ export const complianceService = {
   },
 
   async exportAuditReport(filters: ComplianceLogQuery, format: "csv" | "json") {
-    const logs = await complianceAuditRepository.list(normalizeQuery(filters));
+    const logs = await allLogs(normalizeQuery(filters));
 
     if (format === "csv") {
       const headers = [
@@ -216,9 +222,7 @@ export const complianceService = {
       ];
 
       const rows = logs.map((log: Record<string, unknown>) =>
-        headers
-          .map((h) => escapeCSV((log as Record<string, unknown>)[h]))
-          .join(","),
+        headers.map((h) => csvCell(log[h])).join(","),
       );
 
       return [headers.join(","), ...rows].join("\n");
@@ -325,14 +329,8 @@ export const complianceService = {
       signedEventsLast30Days: signed30,
       eventsWithoutReasonLast30Days: noReason30,
       eventsWithReasonLast30Days: withReason30,
-      signatureCoverage:
-        Number(total30) > 0
-          ? Math.round((signed30 / Number(total30)) * 100)
-          : 100,
-      reasonCoverage:
-        Number(total30) > 0
-          ? Math.round((withReason30 / Number(total30)) * 100)
-          : 100,
+      signatureCoverage: coverage(signed30, Number(total30)),
+      reasonCoverage: coverage(withReason30, Number(total30)),
       byAction: byActionResult,
       byEntityType: byEntityTypeResult,
       recentEvents: recentResult,
@@ -368,15 +366,6 @@ export const complianceService = {
     };
   },
 
-  async updateComplianceConfig(updates: Record<string, unknown>) {
-    // In a full implementation, this would persist to a config table.
-    // For now, return the merged config.
-    logger.info(
-      `[ComplianceService] Config update requested: ${JSON.stringify(updates)}`,
-    );
-    return this.getComplianceConfig();
-  },
-
   async generateReport(options: {
     reportType: string;
     dateFrom?: string;
@@ -390,10 +379,9 @@ export const complianceService = {
 
     switch (reportType) {
       case "audit-trail": {
-        const logs = await complianceAuditRepository.list({
+        const logs = await allLogs({
           dateFrom: dateFromParsed,
           dateTo: dateToParsed,
-          limit: 500,
         });
         if (format === "csv") {
           return formatAuditCsv(logs);
@@ -407,10 +395,9 @@ export const complianceService = {
         };
       }
       case "signature-coverage": {
-        const logs = await complianceAuditRepository.list({
+        const logs = await allLogs({
           dateFrom: dateFromParsed,
           dateTo: dateToParsed,
-          limit: 500,
         });
         const signed = logs.filter(
           (l: Record<string, unknown>) => l.electronicSignature != null,
@@ -428,18 +415,14 @@ export const complianceService = {
           totalRecords: logs.length,
           signedCount: signed.length,
           unsignedCount: unsigned.length,
-          coveragePercent:
-            logs.length > 0
-              ? Math.round((signed.length / logs.length) * 100)
-              : 100,
+          signatureCoverage: coverage(signed.length, logs.length),
           unsignedRecords: unsigned,
         };
       }
       case "change-reasons": {
-        const logs = await complianceAuditRepository.list({
+        const logs = await allLogs({
           dateFrom: dateFromParsed,
           dateTo: dateToParsed,
-          limit: 500,
         });
         const withReason = logs.filter(
           (l: Record<string, unknown>) =>
@@ -461,10 +444,7 @@ export const complianceService = {
           totalRecords: logs.length,
           withReasonCount: withReason.length,
           withoutReasonCount: withoutReason.length,
-          coveragePercent:
-            logs.length > 0
-              ? Math.round((withReason.length / logs.length) * 100)
-              : 100,
+          reasonCoverage: coverage(withReason.length, logs.length),
           missingReasonRecords: withoutReason,
         };
       }

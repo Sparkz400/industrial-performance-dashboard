@@ -3,6 +3,7 @@ import { useSnackbar } from 'notistack';
 import api from '@/utils/api';
 import { API_ENDPOINTS } from '@/config/config';
 import type { Dashboard } from '@/types';
+import { downloadJson } from '@/features/production/productionApi';
 
 interface BackupRestoreReturn {
   loading: boolean;
@@ -27,17 +28,10 @@ export const useBackupRestore = (): BackupRestoreReturn => {
         enqueueSnackbar('No dashboard data to export', { variant: 'warning' });
         return;
       }
-      const blob = new Blob([JSON.stringify({ dashboards }, null, 2)], {
-        type: 'application/json',
-      });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `dashboard-backup-${new Date().toISOString().split('T')[0]}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      downloadJson(
+        { dashboards },
+        `dashboard-backup-${new Date().toISOString().split('T')[0]}.json`,
+      );
 
       enqueueSnackbar(`Exported ${dashboards.length} dashboards`, { variant: 'success' });
     } catch (err) {

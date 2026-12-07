@@ -21,6 +21,9 @@ type TypedSocket = Socket<
   SocketData
 >;
 
+/** How long a shown value blocks older samples; after it a source clock that jumped back is followed. */
+export const LATE_SAMPLE_WINDOW_MS = 30_000;
+
 /**
  * Handles OPC UA room management and real-time data broadcasting.
  * Clients join/leave rooms scoped by node key (and optionally machineId),
@@ -32,6 +35,7 @@ type TypedSocket = Socket<
 export class OpcuaSocketService {
   private io: TypedServer;
   private lastValues = new Map<string, OpcuaNodeData>();
+  private shownAt = new Map<string, number>();
 
   constructor(io: TypedServer) {
     this.io = io;
@@ -77,6 +81,17 @@ export class OpcuaSocketService {
     const previous = this.lastValues.get(cacheKey);
     const lastValue = previous?.value;
 
+    // A late or redelivered sample is stored, but is not the current value. A future-dated
+    // sample is no baseline, and an old shown value no longer blocks (clock set back).
+    if (
+      previous &&
+      previous.statusCode !== "BadSourceClock" &&
+      new Date(data.timestamp).getTime() <
+        new Date(previous.timestamp).getTime() &&
+      Date.now() - (this.shownAt.get(cacheKey) ?? 0) < LATE_SAMPLE_WINDOW_MS
+    )
+      return;
+
     // Quality changes must reach clients even when the raw value is unchanged.
     if (
       previous &&
@@ -94,6 +109,7 @@ export class OpcuaSocketService {
     }
 
     this.lastValues.set(cacheKey, data);
+    this.shownAt.set(cacheKey, Date.now());
 
     const payload: OpcuaNodeData = { ...data, delta };
 

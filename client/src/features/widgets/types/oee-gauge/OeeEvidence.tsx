@@ -1,4 +1,3 @@
-import React from 'react';
 import { Box, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
 import type { OeeResponse } from './useOeeData';
 /**

@@ -4,16 +4,7 @@ import crypto from "crypto";
 import type { Request, Response, NextFunction } from "express";
 import { redactRequestUrl } from "./requestLog.js";
 
-const { combine, timestamp, json, colorize, simple, printf } = winston.format;
-
-// Custom format that includes request ID
-const requestIdFormat = printf(
-  ({ level, message, timestamp, requestId, ...rest }) => {
-    const rid = requestId ? `[${requestId}]` : "";
-    const extra = Object.keys(rest).length ? ` ${JSON.stringify(rest)}` : "";
-    return `${timestamp} ${level} ${rid} ${message}${extra}`;
-  },
-);
+const { combine, timestamp, json, colorize, simple } = winston.format;
 
 interface LoggerWithMiddleware extends winston.Logger {
   middleware: (req: Request, res: Response, next: NextFunction) => void;

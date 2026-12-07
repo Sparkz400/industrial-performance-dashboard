@@ -11,7 +11,7 @@ import {
   type ComplianceLogQuery,
 } from "../services/complianceService.js";
 import { dashboardVersionService } from "../services/dashboardVersionService.js";
-import config from "../config/config.js";
+import { optionalComplianceFields } from "../middleware/complianceMiddleware.js";
 
 const router = express.Router();
 
@@ -164,10 +164,7 @@ router.get(
     async (req: Request<{ id: string; version: string }>, res: Response) => {
       const { id } = req.params;
       const version = Number(req.params.version);
-      const versions = await dashboardVersionService.listVersions(id);
-      const found = versions.find(
-        (v: { version: number }) => v.version === version,
-      );
+      const found = await dashboardVersionService.getVersion(id, version);
 
       if (!found) {
         res
@@ -203,31 +200,38 @@ router.post(
   "/dashboards/:id/restore/:version",
   requireRole("admin"),
   validateParams(dashboardVersionParamSchema),
+  optionalComplianceFields,
   asyncHandler(
     async (req: Request<{ id: string; version: string }>, res: Response) => {
       const { id } = req.params;
       const version = Number(req.params.version);
       const userId = req.session?.userId ?? null;
+      const actor = getComplianceActor(req);
 
       const restored = await dashboardVersionService.restoreVersion(
         id,
         version,
         userId,
-      );
-
-      // Record compliance event for the restore action
-      const actor = getComplianceActor(req);
-      await complianceService.recordComplianceEvent(
-        {
-          action: "dashboard.version_restored",
-          entityType: "dashboard",
-          entityId: id,
-          message: `Restored dashboard "${id}" to version ${version}`,
-          metadata: { restoredVersion: version },
-          reasonForChange:
-            req.body.reasonForChange ?? `Restored to version ${version}`,
-        },
-        actor,
+        // The compliance entry commits with the restore, or neither does.
+        (tx, saved, before) =>
+          complianceService
+            .recordComplianceEvent(
+              {
+                action: "dashboard.version_restored",
+                entityType: "dashboard",
+                entityId: id,
+                message: `Restored dashboard "${id}" to version ${version}`,
+                metadata: { restoredVersion: version },
+                // No reason given stays unknown; the version number is in the message.
+                reasonForChange: req.body.reasonForChange,
+                electronicSignature: req.body.electronicSignature,
+                snapshotBefore: before,
+                snapshotAfter: { widgets: saved.widgets, layout: saved.layout },
+              },
+              actor,
+              tx,
+            )
+            .then(() => {}),
       );
 
       res.json(restored);
@@ -252,26 +256,6 @@ router.get(
   asyncHandler(async (_req: Request, res: Response) => {
     const complianceConfig = await complianceService.getComplianceConfig();
     res.json(complianceConfig);
-  }),
-);
-
-// PUT /config - Update compliance configuration
-router.put(
-  "/config",
-  requireRole("admin"),
-  asyncHandler(async (req: Request, res: Response) => {
-    const updated = await complianceService.updateComplianceConfig(req.body);
-    const actor = getComplianceActor(req);
-    await complianceService.recordComplianceEvent(
-      {
-        action: "compliance.config_updated",
-        entityType: "compliance_config",
-        message: "Compliance configuration updated",
-        metadata: { changes: req.body },
-      },
-      actor,
-    );
-    res.json(updated);
   }),
 );
 

@@ -1,4 +1,3 @@
-import React from 'react';
 import type { ReactNode } from 'react';
 import { Box, Chip, Typography } from '@mui/material';
 import { statusColor } from '@/utils/serviceStatus';

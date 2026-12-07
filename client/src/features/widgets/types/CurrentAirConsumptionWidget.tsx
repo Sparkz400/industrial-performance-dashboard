@@ -1,5 +1,5 @@
 import { createChartTheme } from '@/theme/chartTheme';
-import React, { memo, useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import { ResponsiveLine } from '@nivo/line';
 import { Box, Typography, useTheme } from '@mui/material';
 import type { WidgetConfig } from '@/types';

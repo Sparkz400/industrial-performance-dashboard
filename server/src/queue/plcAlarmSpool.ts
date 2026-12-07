@@ -2,6 +2,7 @@ import { DatabaseSync } from "node:sqlite";
 import { mkdirSync, statfsSync } from "node:fs";
 import { dirname } from "node:path";
 import type { plcAlarmEvents } from "../database/schema.js";
+import { refusedRecord } from "./refusedRecord.js";
 
 type Alarm = typeof plcAlarmEvents.$inferInsert;
 
@@ -22,6 +23,10 @@ export class PlcAlarmSpool {
         sequence INTEGER PRIMARY KEY, machine_id INTEGER NOT NULL,
         event_id TEXT NOT NULL, payload TEXT NOT NULL, UNIQUE(machine_id,event_id)
       );
+      CREATE TABLE IF NOT EXISTS quarantine (
+        sequence INTEGER PRIMARY KEY, machine_id INTEGER NOT NULL, event_id TEXT NOT NULL,
+        payload TEXT NOT NULL, reason TEXT NOT NULL, quarantined_at TEXT NOT NULL
+      );
     `);
   }
 
@@ -35,10 +40,22 @@ export class PlcAlarmSpool {
     return Number(row!.n);
   }
 
+  quarantined(machineId?: number): number {
+    const row =
+      machineId == null
+        ? this.database.prepare("SELECT count(*) n FROM quarantine").get()
+        : this.database
+            .prepare("SELECT count(*) n FROM quarantine WHERE machine_id=?")
+            .get(machineId);
+    return Number(row!.n);
+  }
+
   enqueue(row: Alarm): void {
     if (
       this.database
-        .prepare("SELECT 1 FROM events WHERE machine_id=? AND event_id=?")
+        .prepare(
+          "SELECT 1 FROM events WHERE machine_id=?1 AND event_id=?2 UNION ALL SELECT 1 FROM quarantine WHERE machine_id=?1 AND event_id=?2",
+        )
         .get(row.machineId, row.eventId)
     )
       return;
@@ -77,10 +94,44 @@ export class PlcAlarmSpool {
         receivedAt: new Date(row.receivedAt),
       } as Alarm;
     });
-    await store(rows);
+    try {
+      await store(rows);
+    } catch (error) {
+      if (!refusedRecord(error)) throw error;
+      // One transition PostgreSQL refuses must not block every later one; it stays on disk.
+      for (const [index, row] of rows.entries()) {
+        try {
+          await store([row]);
+        } catch (rowError) {
+          if (!refusedRecord(rowError)) throw rowError;
+          this.quarantine(
+            Number(entries[index].sequence),
+            String((rowError as { cause?: Error }).cause?.message ?? rowError),
+          );
+        }
+      }
+    }
     this.database
       .prepare("DELETE FROM events WHERE sequence <= ?")
       .run(entries.at(-1)!.sequence);
+  }
+
+  private quarantine(sequence: number, reason: string): void {
+    this.database.exec("BEGIN");
+    try {
+      this.database
+        .prepare(
+          "INSERT OR IGNORE INTO quarantine(sequence,machine_id,event_id,payload,reason,quarantined_at) SELECT sequence,machine_id,event_id,payload,?,? FROM events WHERE sequence=?",
+        )
+        .run(reason.slice(0, 500), new Date().toISOString(), sequence);
+      this.database
+        .prepare("DELETE FROM events WHERE sequence=?")
+        .run(sequence);
+      this.database.exec("COMMIT");
+    } catch (error) {
+      this.database.exec("ROLLBACK");
+      throw error;
+    }
   }
 
   close(): void {

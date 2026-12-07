@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Alert, Button, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useT } from '@/i18n';
@@ -140,7 +140,8 @@ export default function MaintenanceActionsPanel({ machineId }: { machineId: numb
       ),
   });
   const plans = useQuery({
-    queryKey: ['action-inspections', machineId],
+    // Same key as MaintenancePanel, so a newly saved service shows here at once.
+    queryKey: ['maintenance', machineId],
     queryFn: () =>
       operationRequest<
         {

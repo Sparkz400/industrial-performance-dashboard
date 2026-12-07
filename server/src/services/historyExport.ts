@@ -7,21 +7,8 @@ import {
   type TrendingQueryParams,
 } from "./trendingDataService.js";
 import { UnauthorizedError, ValidationError } from "../utils/errors.js";
+import { csvCell } from "@performance-dashboard/shared";
 
-export const csvCell = (value: unknown): string => {
-  const text =
-    value == null
-      ? ""
-      : typeof value === "object"
-        ? JSON.stringify(value)
-        : String(value);
-  return (
-    '"' +
-    (typeof value === "string" && /^[=+@\-\t\r]/.test(text) ? "'" : "") +
-    text.replaceAll('"', '""') +
-    '"'
-  );
-};
 let active = 0;
 /** A database snapshot fixes the export while ingestion continues. */
 export async function streamHistory(
@@ -133,13 +120,7 @@ export async function streamHistory(
       if (!rows.length) break;
       await write(
         rows
-          .map((row) =>
-            Object.values(row)
-              .map((value) =>
-                csvCell(value instanceof Date ? value.toISOString() : value),
-              )
-              .join(","),
-          )
+          .map((row) => Object.values(row).map(csvCell).join(","))
           .join("\r\n") + "\r\n",
       );
     }

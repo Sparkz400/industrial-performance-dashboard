@@ -45,6 +45,20 @@ const DashboardVersionHistory: React.FC<DashboardVersionHistoryProps> = ({ dashb
     selectedA,
     selectedB,
   );
+  const label = (widget: { id?: string; title?: string }) => widget.title || widget.id || 'widget';
+  const changes: { type: 'added' | 'removed' | 'modified'; path: string; detail?: string }[] =
+    diffData
+      ? [
+          ...diffData.widgetsAdded.map((w) => ({ type: 'added' as const, path: label(w) })),
+          ...diffData.widgetsRemoved.map((w) => ({ type: 'removed' as const, path: label(w) })),
+          ...diffData.widgetsModified.map((w) => ({
+            type: 'modified' as const,
+            path: label(w.after),
+            detail: `${JSON.stringify(w.before)} -> ${JSON.stringify(w.after)}`,
+          })),
+          ...(diffData.layoutChanges ? [{ type: 'modified' as const, path: 'layout' }] : []),
+        ]
+      : [];
 
   const handleViewDiff = () => {
     if (selectedA > 0 && selectedB > 0 && selectedA !== selectedB) {
@@ -155,11 +169,11 @@ const DashboardVersionHistory: React.FC<DashboardVersionHistoryProps> = ({ dashb
                           color={idx === 0 ? 'primary' : 'default'}
                         />
                         <Typography variant="body2">
-                          {version.description || 'No description'}
+                          {version.changeDescription || 'No description'}
                         </Typography>
                       </Stack>
                     }
-                    secondary={`${version.createdBy} - ${new Date(version.createdAt).toLocaleString()}`}
+                    secondary={`${version.createdBy == null ? 'Unknown user' : `User #${version.createdBy}`} - ${new Date(version.createdAt).toLocaleString()}`}
                   />
                 </ListItem>
               </React.Fragment>
@@ -187,9 +201,9 @@ const DashboardVersionHistory: React.FC<DashboardVersionHistoryProps> = ({ dashb
             <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}>
               <CircularProgress />
             </Box>
-          ) : diffData && diffData.changes.length > 0 ? (
+          ) : changes.length > 0 ? (
             <List dense>
-              {diffData.changes.map((change, i) => (
+              {changes.map((change, i) => (
                 <ListItem key={i}>
                   <ListItemText
                     primary={
@@ -221,11 +235,7 @@ const DashboardVersionHistory: React.FC<DashboardVersionHistoryProps> = ({ dashb
                         </Typography>
                       </Stack>
                     }
-                    secondary={
-                      change.type === 'modified'
-                        ? `${JSON.stringify(change.oldValue)} -> ${JSON.stringify(change.newValue)}`
-                        : undefined
-                    }
+                    secondary={change.detail}
                   />
                 </ListItem>
               ))}

@@ -8,7 +8,6 @@ vi.mock("../../utils/logger.js", () => ({
 import { errorHandler, asyncHandler } from "../../middleware/errorHandler.js";
 import logger from "../../utils/logger.js";
 import {
-  AppError,
   NotFoundError,
   ValidationError,
   UnauthorizedError,

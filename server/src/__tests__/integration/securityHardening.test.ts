@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createMockDbChain } from "../helpers/mockDb.js";
+import "../helpers/mockDb.js";
 import express from "express";
 import request from "supertest";
 
@@ -8,8 +8,6 @@ vi.mock("../../database/db.js", async () => {
   const chain = createMockDbChain();
   return { default: chain, getReadDb: () => chain, getWriteDb: () => chain };
 });
-import db from "../../database/db.js";
-const mockDb = db as unknown as ReturnType<typeof createMockDbChain>;
 import config from "../../config/config.js";
 import { setupMiddleware } from "../../middleware/setupMiddleware.js";
 import { getAgentWithCsrf } from "../helpers/testApp.js";
@@ -131,8 +129,6 @@ describe("security boundaries", () => {
       .post("/path-dashboard")
       .send({ id: "other-dashboard", name: "Test" });
     expect(result.status).toBe(200);
-    expect(save).toHaveBeenCalledWith(
-      expect.objectContaining({ id: "path-dashboard" }),
-    );
+    expect(save.mock.calls[0][0]).toMatchObject({ id: "path-dashboard" });
   });
 });

@@ -1,5 +1,8 @@
 import { expect, it, vi } from "vitest";
-import { OpcuaSocketService } from "../../socket/services/OpcuaSocketService.js";
+import {
+  LATE_SAMPLE_WINDOW_MS,
+  OpcuaSocketService,
+} from "../../socket/services/OpcuaSocketService.js";
 vi.mock("../../utils/logger.js", () => ({
   default: { info: vi.fn(), warn: vi.fn() },
 }));
@@ -45,4 +48,39 @@ it("keeps legacy unscoped data in key-only rooms", () => {
     statusCode: "Good",
   });
   expect(to).toHaveBeenCalledWith("opcua-Count");
+});
+
+it("does not show a late sample as current, but follows a clock set back", () => {
+  vi.useFakeTimers({ now: Date.UTC(2026, 11, 7, 12) });
+  try {
+    const emit = vi.fn();
+    const service = new OpcuaSocketService({ to: () => ({ emit }) } as never);
+    const at = (minute: number, value: number, statusCode = "Good") => ({
+      key: "Pressure",
+      label: "Pressure",
+      value,
+      timestamp: new Date(Date.UTC(2026, 11, 7, 11, minute)),
+      dataType: "Double",
+      statusCode,
+      machineId: 1,
+    });
+    service.broadcastNodeChange(at(10, 1.5));
+    service.broadcastNodeChange(at(5, 1.2)); // late redelivery
+    expect(emit.mock.calls.map(([, d]) => d.value)).toEqual([1.5]);
+    service.broadcastNodeChange(at(11, 1.6));
+    // A future-dated sample is shown as bad but does not block the real ones.
+    service.broadcastNodeChange(at(90, 9, "BadSourceClock"));
+    service.broadcastNodeChange(at(12, 1.7));
+    // The device clock was set back an hour: after the window its samples are followed.
+    vi.advanceTimersByTime(LATE_SAMPLE_WINDOW_MS);
+    service.broadcastNodeChange({
+      ...at(13, 1.8),
+      timestamp: new Date(Date.UTC(2026, 11, 7, 10, 13)),
+    });
+    expect(emit.mock.calls.map(([, d]) => d.value)).toEqual([
+      1.5, 1.6, 9, 1.7, 1.8,
+    ]);
+  } finally {
+    vi.useRealTimers();
+  }
 });

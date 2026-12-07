@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   Alert,
   Button,
@@ -12,6 +12,7 @@ import {
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { BundlePreview, ConfigurationBundle } from '@performance-dashboard/shared';
 import { operationRequest } from '@/features/operations/api';
+import { downloadJson } from '@/features/production/productionApi';
 import { useT } from '@/i18n';
 
 /** Reviewed configuration transfer for paused target machines. */
@@ -52,16 +53,6 @@ export default function ConfigurationBundlePanel() {
     } finally {
       setBusy(false);
     }
-  };
-  const download = (data: unknown) => {
-    const url = URL.createObjectURL(
-      new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),
-    );
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'machine-setup.json';
-    a.click();
-    URL.revokeObjectURL(url);
   };
   return (
     <Stack spacing={2}>
@@ -121,10 +112,11 @@ export default function ConfigurationBundlePanel() {
         disabled={!machine || busy}
         onClick={() =>
           void run(async () =>
-            download(
+            downloadJson(
               await operationRequest(`/configuration/machines/${machine}/export`, 'POST', {
                 dashboardIds,
               }),
+              'machine-setup.json',
             ),
           )
         }

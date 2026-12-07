@@ -18,9 +18,7 @@ const { SecurityPolicy, MessageSecurityMode } = opcua;
 // Promisify fs functions
 const exists = promisify(fs.exists);
 const readFile = promisify(fs.readFile);
-const writeFile = promisify(fs.writeFile);
 const readdir = promisify(fs.readdir);
-const unlink = promisify(fs.unlink);
 
 export interface CertificateInfo {
   name: string;

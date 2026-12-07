@@ -25,13 +25,14 @@ try {
     for (const role of ["supervisor", "operator", "viewer"])
       await pool.query("INSERT INTO machine_grants(user_id,machine_id) VALUES($1,$2)", [users[role].id, machine]);
     const signal = { nodeKey: "State", namespaceUri: "urn:fixture", identifier: "s=State", dataType: "Double", unit: null, scale: 1 };
+    const goodSignal = { ...signal, nodeKey: "Good", identifier: "s=Good" };
     await pool.query("INSERT INTO machine_profiles(machine_id,profile,created_by) VALUES($1,$2,$3)", [
       machine,
       {
         version: 1,
         name: "Insight profile",
         endpointModel: "fixture",
-        signals: { state: signal },
+        signals: { state: signal, good: goodSignal },
         states: { running: [1], idle: [0], fault: [2], planned: [3] },
         idealCycleMs: 6000,
         maxGapSeconds: 600,
@@ -52,6 +53,13 @@ try {
       await pool.query(
         "INSERT INTO opcua_data(machine_id,node_key,timestamp,source_timestamp,received_at,value,status_code,signal_metadata) VALUES ($1,'State',$2,$2,$2,$3,'Good',$4)",
         [machine, at, value, { namespaceUri: signal.namespaceUri, identifier: signal.identifier }],
+      );
+    // Good parts: one a minute, read at 06:00, every ten minutes from 06:05 and at 09:00, so
+    // one reading pair straddles each hour boundary (06:55-07:05, 07:55-08:05).
+    for (const minute of [0, ...Array.from({ length: 18 }, (_, i) => 5 + i * 10), 180])
+      await pool.query(
+        "INSERT INTO opcua_data(machine_id,node_key,timestamp,source_timestamp,received_at,value,status_code,signal_metadata) VALUES ($1,'Good',$2,$2,$2,$3,'Good',$4)",
+        [machine, new Date(Date.UTC(2026, 3, 1, 6, minute)).toISOString(), minute, { namespaceUri: goodSignal.namespaceUri, identifier: goodSignal.identifier }],
       );
     const ok = async (role, method, path, body, status = 200) => {
       const r = await call(role, method, "/api/v1" + path, body);
@@ -101,16 +109,21 @@ try {
 
     // Losses in money: 600 s at a 6 s ideal cycle = 100 parts at 2.50.
     await ok("supervisor", "POST", "/production/product-values", { product: "Bracket", currency: "EUR", unitValue: 2.5, scrapCost: 4, reference: "x" }, 403);
+    // Unit values and scrap costs are business data: only administrators read the list.
+    await ok("viewer", "GET", "/production/product-values", undefined, 403);
     await ok("admin", "POST", "/production/product-values", { product: "Bracket", currency: "EUR", unitValue: 2.5, scrapCost: 4, reference: "Controlling 2026" }, 201);
     const [value] = await ok("viewer", "GET", `/production/shifts/${shift.id}/loss-value`);
     assert.equal(value.currency, "EUR");
     assert.equal(value.lines.find((l) => l.reason === "Jam at infeed").value, 250);
 
-    // Hour-by-hour board: 600 parts planned per hour; no counter signal, so actuals stay unknown.
+    // Hour-by-hour board: 600 parts planned per hour. Parts made across an hour boundary
+    // count in the next hour, so the running total matches the shift report (180).
     const board = await ok("viewer", "GET", `/production/shifts/${shift.id}/hourly`);
     assert.deepEqual(board.hours.map((h) => h.planned), [600, 600, 600]);
     assert.equal(board.hours[1].largestLoss.reason, "Jam at infeed");
-    assert.ok(board.hours.every((h) => h.cumulativeGood === null), "Unknown counts are not zero");
+    assert.deepEqual(board.hours.map((h) => h.good), [55, 60, 65]);
+    assert.equal(board.hours.at(-1).cumulativeGood, report.quantities.good);
+    assert.equal(report.quantities.good, 180);
 
     // First-pass yield on the shift's inspections.
     const inspections = `/production/shifts/${shift.id}/inspections`;

@@ -1,4 +1,4 @@
-import { and, eq, sql, desc, asc, max } from "drizzle-orm";
+import { and, eq, asc, max } from "drizzle-orm";
 import db from "../database/db.js";
 import { getReadDb } from "../database/db.js";
 import { recipes, type NewRecipe } from "../database/schema.js";

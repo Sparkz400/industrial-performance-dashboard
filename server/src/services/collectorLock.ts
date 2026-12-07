@@ -33,13 +33,20 @@ async function tryLock(): Promise<boolean> {
     client.release(true);
     throw error;
   }
+  const sent = Date.now();
+  let rows: { epoch: number; acquired_at: Date }[];
+  try {
+    ({ rows } = await client.query<{ epoch: number; acquired_at: Date }>(
+      "INSERT INTO collector_epochs(holder) VALUES ($1) RETURNING epoch, acquired_at",
+      [HOLDER],
+    ));
+  } catch (error) {
+    // Without a lease, fencing cannot work: end the session so the lock is free again.
+    client.release(true);
+    throw error;
+  }
   holder = client;
   watch(client);
-  const sent = Date.now();
-  const { rows } = await client.query<{ epoch: number; acquired_at: Date }>(
-    "INSERT INTO collector_epochs(holder) VALUES ($1) RETURNING epoch, acquired_at",
-    [HOLDER],
-  );
   lease = {
     epoch: Number(rows[0].epoch),
     holder: HOLDER,

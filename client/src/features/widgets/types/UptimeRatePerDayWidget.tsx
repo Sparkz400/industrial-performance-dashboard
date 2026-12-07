@@ -1,4 +1,3 @@
-import React from 'react';
 import { Box, Typography, Alert, LinearProgress } from '@mui/material';
 import type { WidgetConfig } from '@/types';
 import { useWidgetEvidence } from '../hooks/useWidgetEvidence';

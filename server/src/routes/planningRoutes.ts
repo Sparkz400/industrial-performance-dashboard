@@ -31,7 +31,7 @@ import {
   calendarWindows,
   type CalendarConfig,
 } from "../services/productionCalendar.js";
-import { report } from "./productionRoutes.js";
+import { report } from "../services/shiftReport.js";
 import { energyAnalysis } from "../services/energyAnalysis.js";
 import { changedSections } from "../services/reportRevisionCheck.js";
 import { measureChangeovers } from "../services/changeoverAnalysis.js";
