@@ -1,5 +1,5 @@
 #!/bin/sh
-# Trivy cannot see the copied Node.js binary, so compare the image with the newest Node.js 24 security release.
+# Trivy cannot see the Node.js binary, so compare the image with the newest Node.js 24 security release.
 set -eu
 installed=$(docker run --rm --entrypoint node "$1" --version)
 required=$(curl -fsS https://nodejs.org/dist/index.json | jq -er '[.[] | select(.security and (.version | startswith("v24.")))][0].version')

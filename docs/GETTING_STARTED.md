@@ -68,7 +68,7 @@ one origin. Migrations run before app startup. PostgreSQL, measurement spool,
 certificates and reports use persistent volumes. Never use `down -v` unless you
 intend to delete those data volumes and have verified backups.
 
-The image uses Node 24 on Wolfi and renders PDFs directly, running as user 1000.
+The image uses Node 24 on Alpine and renders PDFs directly, running as user 1000.
 Rebuild with `docker compose build --pull` to refresh base packages. Existing
 database and volume paths are retained. Follow the [reporting migration guide](REPORTING.md)
 for upgrade, rollback, SMTP and report settings. Review the exact-image

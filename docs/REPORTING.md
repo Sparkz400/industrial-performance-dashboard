@@ -1,6 +1,6 @@
 # Scheduled reports and container migration
 
-The production image uses Node.js 24 on Wolfi and generates PDFs directly with
+The production image uses Node.js 24 on Alpine and generates PDFs directly with
 PDFKit. It needs no installed browser, browser download or system font package.
 Development browser tests still use Playwright Chromium. The separate reconciled
 production shift report still prints through the user's browser.

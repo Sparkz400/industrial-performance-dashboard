@@ -541,7 +541,7 @@ simulator evidence do not establish physical-machine acceptance or release readi
   See [dependency review](DEPENDENCY_REVIEW.md).
   The scoped esbuild override and its compatibility check are documented in
   [the review](DEPENDENCY_REVIEW.md). CSRF and cross-origin socket regression checks pass.
-- The Node 24/Wolfi image renders scheduled PDFs without Chromium and has zero
+- The Node 24/Alpine image renders scheduled PDFs without Chromium and has zero
   findings in the pilot image's full scan (28 OS and 556 Node packages). Actual-image collection,
   recovery, reporting and persisted-volume checks pass. CI preserves complete scan
   evidence and blocks all high/critical findings, including unfixed ones. See the

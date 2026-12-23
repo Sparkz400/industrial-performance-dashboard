@@ -1,5 +1,22 @@
 # Dependency PR disposition — 2026-10-26
 
+## Runtime image moves to Alpine — 2026-12-24
+
+Wolfi still offered Node.js 24.22.3 more than two weeks after the 24.24.0 security release.
+Each candidate below was built with this application, passed `scripts/test-runtime.mjs` on
+x64 and was scanned with Trivy 0.76.1:
+
+| Base | Findings | High |
+| --- | --- | --- |
+| Wolfi with a copied Node.js binary | 0 | 0 |
+| `node:24.24.0-alpine3.25` | 0 | 0 |
+| `node:24.24.0-trixie-slim` | 212 | 52 |
+
+Alpine is adopted. It uses musl, which Node.js 24 supports as Tier 2 on x64 and does not list
+for arm64, so the native arm64 runtime smoke stays required. Trivy cannot see the Node.js
+binary; `scripts/check-node-release.sh` checks its version. Older Wolfi receipts below are
+historical.
+
 ## Server tRPC endpoint removed — 2026-11-26
 
 No first-party client called `/api/trpc`. Its dashboard save and delete skipped the audit and
