@@ -8,6 +8,11 @@ never closes an open acceptance item.
 
 ## [Unreleased]
 
+- Security and dependency updates (2026-12-24): parse5 8.1.1 and koa 3.3.1 close two
+  advisories, and the image runs the official Node.js 24.24.0 binary because Wolfi does not
+  package that security release yet; the container scan now requires the newest Node.js 24
+  security release. Major updates: helmet 9, framer-motion 15, Storybook 11 and aedes 2
+  (test broker only).
 - Plant insights, experimental (2026-11-26): a managed downtime-reason list operators pick
   from (one spelling per reason; recorded labels never change), MTBF/MTTR per machine and
   line from observed states, first-pass yield per inspection check, losses in money from
