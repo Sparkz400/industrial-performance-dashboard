@@ -114,7 +114,7 @@ The [dependency review](DEPENDENCY_REVIEW.md#maintenance-review--2026-11-02)
 records the November update decisions. The full npm audit has zero findings;
 there is no remaining development-dependency exception.
 
-The latest full-application attempt on `1c380dc5` stopped on November 1 at
+The latest full-application attempt stopped on November 1 at
 21:11 UTC after 54 completed cycles and 4.7223 workload hours with
 `ERR_NO_BUFFER_SPACE`. It is no longer running; `passed` and `full72Hours` are
 false. The storage-thread fix does not resolve this separate transport failure.
@@ -193,7 +193,7 @@ correctness and resource budgets do not close the 72-hour or physical-pilot gate
 
 ## Endurance transport investigation — 2026-10-31
 
-The full runs on `3385acb0` and `9e75ca68` failed after 179 and 11 completed
+Two full runs failed after 179 and 11 completed
 cycles respectively. Both captured a script request with `ERR_NO_BUFFER_SPACE`
 and an operations-page timeout. The latter completed 0.9640 workload hours;
 neither contributes accepted duration. Resource samples do not establish memory
@@ -237,7 +237,7 @@ This UI change does not close endurance, physical-machine or human review gates.
 
 ## Durable storage responsiveness — 2026-10-31
 
-The diagnostic run based on `20986b77` failed after three completed recovery cycles.
+The diagnostic run failed after three completed recovery cycles.
 Timing evidence isolated a 29.3-second server event-loop interval containing 27.3
 seconds of synchronous SQLite inserts; independent PostgreSQL probes remained
 below 11 ms. Session lookups then timed out and compiled script requests returned
@@ -261,7 +261,7 @@ transitions are durably spooled and retried after database failures, with a visi
 pending count. A guarded dependency patch preserves non-Good OPC UA quality during
 server notification queue overflow. These regressions do not close the separate 72-hour or physical-pilot gates.
 
-The sustained run on `1a5abff7` exposed an hourly harness login-refresh error after
+The sustained run exposed an hourly harness login-refresh error after
 11 recovery cycles. Renewal now confirms logout before login and is exercised in
 the short smoke; a fresh complete 72-hour run remains required.
 
@@ -541,7 +541,7 @@ simulator evidence do not establish physical-machine acceptance or release readi
   See [dependency review](DEPENDENCY_REVIEW.md).
   The scoped esbuild override and its compatibility check are documented in
   [the review](DEPENDENCY_REVIEW.md). CSRF and cross-origin socket regression checks pass.
-- The Node 24/Wolfi image renders scheduled PDFs without Chromium and has zero
+- The Node 24/Alpine image renders scheduled PDFs without Chromium and has zero
   findings in the pilot image's full scan (28 OS and 556 Node packages). Actual-image collection,
   recovery, reporting and persisted-volume checks pass. CI preserves complete scan
   evidence and blocks all high/critical findings, including unfixed ones. See the

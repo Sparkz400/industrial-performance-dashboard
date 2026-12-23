@@ -51,8 +51,8 @@ It does not use or reset the application's normal database or account credential
 ### What the known and missing cases look like
 
 Synthetic data only. Both captures show the signed-in **Production → Shift workspace**
-main area (navigation and account menu excluded) at a 1280 × 900 viewport, from
-source revision `196c2ea5`, seeded by the owned fixture in
+main area (navigation and account menu excluded) at a 1280 × 900 viewport,
+seeded by the owned fixture in
 [`scripts/test-community-workflows.mjs`](../scripts/test-community-workflows.mjs),
 which writes them to `.local/community-evidence/demo-*.png`.
 

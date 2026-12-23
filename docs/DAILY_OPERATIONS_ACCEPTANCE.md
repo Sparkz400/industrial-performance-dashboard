@@ -1,7 +1,7 @@
 # Daily workflow acceptance
 
 Scope: TODO **DF01–DF04, DF06, DF07**, implemented independently of TIA MCP.
-Integration: [PR #59](https://github.com/Sparkz400/performance_dashboard/pull/59).
+Integration: [PR #59](https://github.com/Sparkz400/industrial-performance-dashboard/commit/3b2da7a02e3f60810b098bc9c61a800e6b52a6f4).
 Local evidence was collected on 2026-10-26 with Node 24.22.1, PostgreSQL 16,
 Chromium and owned fixtures. Use the CI checks on the exact revision being deployed.
 The behavioral contract and upgrade notes are in [daily operations](DAILY_OPERATIONS.md).

@@ -1,6 +1,6 @@
 # Performance Dashboard TODO
 
-Created **2026-10-26** from a code review of `6b5556493e7c48687a43cc9d90df3aba0be1374e`
+Created **2026-10-26** from a code review
 and [primary-source research](docs/RESEARCH.md). Read the [roadmap](docs/ROADMAP.md)
 for product direction, milestones and the first execution sequence. Dated progress
 notes and wave summaries are in the [changelog](CHANGELOG.md).
@@ -62,7 +62,7 @@ Physical-machine qualification remains separate.
   A diagnostic run isolated synchronous spool writes blocking the HTTP thread;
   storage now runs in a dedicated thread with bounded durable batches. This fix
   does not establish a 72-hour pass or resolve the separate Windows socket error.
-  The clean `1c380dc5` attempt stopped on 2026-11-01 after 54 cycles and 4.7223
+  The latest clean attempt stopped on 2026-11-01 after 54 cycles and 4.7223
   workload hours with the same transport error; it is no longer running
   ([receipt summary](docs/FACTORY_READINESS.md#latest-sustained-attempt--2026-11-01)).
   The failing call was a loopback connect returning WSAENOBUFS; host kernel pool
@@ -75,14 +75,14 @@ Physical-machine qualification remains separate.
 - [x] **FR03 — Fair comparisons:** frozen shift evidence, explicit incomparable
   reasons, optional verified energy differences and non-causal service context.
 
-FR02/FR03 evidence: [PR #63](https://github.com/Sparkz400/performance_dashboard/pull/63) and
+FR02/FR03 evidence: [PR #63](https://github.com/Sparkz400/industrial-performance-dashboard/commit/9a4adec5933601fa25b23a4897a06f5b81a70140) and
 [validation record](docs/FACTORY_READINESS.md#software-validation--2026-10-28),
 including the isolated supervisor/comparison browser fixtures.
 
 ### Daily factory workflows
 
 [Daily workflow acceptance](docs/DAILY_OPERATIONS_ACCEPTANCE.md) records tests and
-remaining hardware/operator boundaries; [PR #59](https://github.com/Sparkz400/performance_dashboard/pull/59) supplies integration evidence.
+remaining hardware/operator boundaries; [PR #59](https://github.com/Sparkz400/industrial-performance-dashboard/commit/3b2da7a02e3f60810b098bc9c61a800e6b52a6f4) supplies integration evidence.
 All existing data must survive additive migrations. Acceptance uses isolated
 databases and owned simulators; physical S7-1500 qualification remains separate.
 
@@ -122,26 +122,26 @@ covers the read-only gateway slice.
   Done: preserve fixtures for trend truncation, same-key machines, unwired alerts/webhooks,
   edge receive; map enabled screens to supported, experimental or
   disabled states and link each reproduced issue to its owning task.
-  Completed: [PR #66](https://github.com/Sparkz400/performance_dashboard/pull/66); every route and tab is classified with its owning
+  Completed: [PR #66](https://github.com/Sparkz400/industrial-performance-dashboard/commit/d1c1bce7252ccbc8b7ab612110951310ce831460); every route and tab is classified with its owning
   task in the [acceptance matrix](docs/ACCEPTANCE_MATRIX.md); trend, same-key, alarm
   and edge fixtures are listed in [P0 acceptance](docs/P0_ACCEPTANCE.md).
 - [x] **F02 — Isolate SPC state and baselines** · P0 · M0 · Improve · M. Depends: F01, H01.
   Done: machine/tag/profile identities isolate baselines and rolling windows; two machines
   with identical keys and multiple profiles cannot contaminate or double-count samples.
   Keep SPC explicitly experimental until Q01/Q02 qualify its statistics.
-  Completed: [PR #40](https://github.com/Sparkz400/performance_dashboard/pull/40);
+  Completed: [PR #40](https://github.com/Sparkz400/industrial-performance-dashboard/commit/61e658e3e3a451fc0dda1424acb573cd04f00986);
   [validation and limits](docs/P0_ACCEPTANCE.md).
 - [x] **F03 — Prove a real alert-to-delivery path** · P0 · M0 · Improve · M. Depends: F01.
   Done: trace a simulator event through the UI-created rule, evaluator, persisted history
   and configured delivery; identify one supported engine, and disable or migrate unwired
   alternatives. Verify real event wiring separately from webhook test delivery.
-  Completed: [PR #51](https://github.com/Sparkz400/performance_dashboard/pull/51); [tests and limits](docs/P0_ACCEPTANCE.md#production-workflow-wave).
+  Completed: [PR #51](https://github.com/Sparkz400/industrial-performance-dashboard/commit/8525401e4318625ad27ff720d72510f86fbd797e); [tests and limits](docs/P0_ACCEPTANCE.md#production-workflow-wave).
 
 - [x] **F04 — Make edge status honest** · P0 · M0 · Improve · S. Depends: F01.
   Done: UI/API/docs distinguish queued, transferred and queryable-in-history states;
   unfinished central ingestion is disabled or labeled experimental; reconnect/retry
   cannot be presented as proof that a central historian contains the measurements.
-  Completed: [PR #40](https://github.com/Sparkz400/performance_dashboard/pull/40);
+  Completed: [PR #40](https://github.com/Sparkz400/industrial-performance-dashboard/commit/61e658e3e3a451fc0dda1424acb573cd04f00986);
   [validation and limits](docs/P0_ACCEPTANCE.md).
 - [x] **F05 — Remove the AI assistant** · P0 · M0 · Remove · S.
   Removed the assistant UI, backend endpoint, external-provider calls and configuration,
@@ -150,13 +150,13 @@ covers the read-only gateway slice.
   Done: test process termination, database outage, spool reopen, disk-full and replay
   interruption; account for every durably accepted event and expose unreceived/unknown
   intervals. Define behavior before storage exhaustion rather than silently dropping data.
-  Completed: [PR #51](https://github.com/Sparkz400/performance_dashboard/pull/51); [tests and limits](docs/P0_ACCEPTANCE.md#production-workflow-wave).
+  Completed: [PR #51](https://github.com/Sparkz400/industrial-performance-dashboard/commit/8525401e4318625ad27ff720d72510f86fbd797e); [tests and limits](docs/P0_ACCEPTANCE.md#production-workflow-wave).
 
 - [x] **F07 — Audit every data-access boundary** · P0 · M0 · Improve · L. Depends: F01.
   Done: negative tests cover admin/viewer, REST, tRPC, sockets, reports, shares and exports;
   machine identifiers cannot bypass authorization. Document one-company deployment
   limits and close any unintended access found before accepting the affected feature.
-  Completed: [PR #66](https://github.com/Sparkz400/performance_dashboard/pull/66); a generated matrix covers all 244 policy routes and
+  Completed: [PR #66](https://github.com/Sparkz400/industrial-performance-dashboard/commit/d1c1bce7252ccbc8b7ab612110951310ce831460); a generated matrix covers all 244 policy routes and
   every tRPC procedure for each non-admin role with granted, foreign and absent
   identifiers (`accessMatrix.test.ts`), plus an anonymous sweep. The audit closed a
   socket broadcast of every machine's alarms, a live-value room collision and an
@@ -166,7 +166,7 @@ covers the read-only gateway slice.
   Done: revocation/expiry work for page, API and live updates; shared views reveal only
   selected data, have explicit lifetime and embedding rules, and exclude administrative
   metadata. Expired sessions/shares stop receiving newly streamed data.
-  Completed: [PR #66](https://github.com/Sparkz400/performance_dashboard/pull/66); administrators create expiring (≤30 days), hashed,
+  Completed: [PR #66](https://github.com/Sparkz400/industrial-performance-dashboard/commit/d1c1bce7252ccbc8b7ab612110951310ce831460); administrators create expiring (≤30 days), hashed,
   revocable links to frozen trend selections with a bounded window and per-link
   embedding origins. Every refresh re-checks the link and its creator; revoked or
   expired pages clear their data. `shareService.test.ts`, `test-shares.mjs`;
@@ -180,7 +180,7 @@ covers the read-only gateway slice.
   peer validation; full runtime/development npm audit zero. Scoped UUID/esbuild fixes,
   Storybook builds, Drizzle transforms/generation and CSRF/socket-origin regressions pass.
   Follow-up: Vitest 5, Storybook 10/Vite 8, MUI 9, react-window 2 and react-grid-layout 2
-  are migrated in [PR #81](https://github.com/Sparkz400/performance_dashboard/pull/81) ([decisions](docs/DEPENDENCY_REVIEW.md#coordinated-major-migrations--2026-10-30)).
+  are migrated in [PR #81](https://github.com/Sparkz400/industrial-performance-dashboard/commit/423d03252a89accf3da4abd339b0b489791bd2de) ([decisions](docs/DEPENDENCY_REVIEW.md#coordinated-major-migrations--2026-10-30)).
   The 2026-10-31 coordinated ESLint 10/React lint migration removes the legacy matcher
   and its audit exception; focused lint/compiler regressions cover the replacement.
   Node 26 still needs its own support decision. The boundary audit was completed in PR #66 below;
@@ -191,8 +191,8 @@ covers the read-only gateway slice.
   collection, crash/outage replay, scheduled PDF/download, email attachment and report
   persistence checks pass. [Migration evidence and limits](docs/REPORTING.md).
   Maintainers must rescan each release.
-  Completed: [PR #66](https://github.com/Sparkz400/performance_dashboard/pull/66); CodeQL, Trivy (image `sha256:8c03215…`), npm audit,
-  Dependabot and secret scanning report zero open findings for `04383cae`; outbound URL,
+  Completed: [PR #66](https://github.com/Sparkz400/industrial-performance-dashboard/commit/d1c1bce7252ccbc8b7ab612110951310ce831460); CodeQL, Trivy (image `sha256:8c03215…`), npm audit,
+  Dependabot and secret scanning report zero open findings at that revision; outbound URL,
   SVG, body-size, CSRF and secrets boundaries have tests; residual risks have an owner
   and mitigation. [Review record](docs/SECURITY_BOUNDARIES.md#release-security-review-f09).
   The branch's own PR checks must pass before release.
@@ -204,11 +204,11 @@ covers the read-only gateway slice.
   investigate the first-route timeouts observed in the parallel 2026-10-26 test run.
   Progress: top-level mocks and separate app-bootstrap budget resolve the observed
   harness issues; [feature evidence](docs/P0_ACCEPTANCE.md) names remaining negative tests.
-  Completed: [PR #66](https://github.com/Sparkz400/performance_dashboard/pull/66); [acceptance matrix](docs/ACCEPTANCE_MATRIX.md) with
+  Completed: [PR #66](https://github.com/Sparkz400/industrial-performance-dashboard/commit/d1c1bce7252ccbc8b7ab612110951310ce831460); [acceptance matrix](docs/ACCEPTANCE_MATRIX.md) with
   per-screen state, happy/failure evidence and U/D/B/S/P levels; no row claims physical evidence.
 
 Implemented and locally validated on `codex/production-shift-workflow`; integration
-and current-head CI are tracked by [PR #51](https://github.com/Sparkz400/performance_dashboard/pull/51). The application is running
+and current-head CI are tracked by [PR #51](https://github.com/Sparkz400/industrial-performance-dashboard/commit/8525401e4318625ad27ff720d72510f86fbd797e). The application is running
 locally with additive migrations and existing data preserved. Wider backlog items
 below retain their unfulfilled acceptance criteria.
 
@@ -218,7 +218,7 @@ below retain their unfulfilled acceptance criteria.
   Done: username/password and user-certificate identity paths are explicitly supported
   or scoped per endpoint, secrets are protected/redacted, rotation works, and wrong
   credentials fail clearly. Qualify with read-only permissions on owned test servers.
-  Completed: [PR #57](https://github.com/Sparkz400/performance_dashboard/pull/57);
+  Completed: [PR #57](https://github.com/Sparkz400/industrial-performance-dashboard/commit/ff230f3be18128fe60d1c412b63508a083060314);
   encrypted credentials, username/X.509 sessions, rotation, redaction and secure
   browser/collector acceptance in `scripts/test-secure-machine.mjs`;
   [scope](docs/FACTORY_PILOT_ACCEPTANCE.md). Exact S7-1500 CPU/firmware identity
@@ -227,7 +227,7 @@ below retain their unfulfilled acceptance criteria.
   Done: expiry, rejected peers, identity/hostname mismatch and renewal have actionable
   diagnostics; trust requires an explicit decision. Test an expired certificate and
   a changed endpoint without silently downgrading channel security.
-  Completed: [PR #57](https://github.com/Sparkz400/performance_dashboard/pull/57);
+  Completed: [PR #57](https://github.com/Sparkz400/industrial-performance-dashboard/commit/ff230f3be18128fe60d1c412b63508a083060314);
   explicit trust, fingerprint/expiry UI, and owned-server negative checks for
   endpoint-host mismatch, expired and not-yet-valid certificates in
   `scripts/test-secure-machine.mjs`; renewal in the [S7-1500 guide](docs/S7_1500_PILOT.md).
@@ -235,7 +235,7 @@ below retain their unfulfilled acceptance criteria.
   Done: a guided check reports connection, identity, trust, browse/read permission,
   source time and sample quality; users can save a redacted diagnostic report without
   scanning arbitrary networks or issuing machine writes.
-  Completed: [PR #57](https://github.com/Sparkz400/performance_dashboard/pull/57);
+  Completed: [PR #57](https://github.com/Sparkz400/industrial-performance-dashboard/commit/ff230f3be18128fe60d1c412b63508a083060314);
   exact-endpoint check, read/type/quality/source-time preview, protected identities,
   explicit trust and redacted diagnostic download pass owned-server/browser acceptance.
 
@@ -246,7 +246,7 @@ below retain their unfulfilled acceptance criteria.
   Progress: Immutable namespace-aware profiles support validation, import review, export and reuse.
   The read-only gateway commissions two owned units from one profile
   ([gateway scope](docs/LEGACY_GATEWAY.md)) and reviewed setup bundles copy mappings
-  to a paused second machine ([PR #64](https://github.com/Sparkz400/performance_dashboard/pull/64)).
+  to a paused second machine ([PR #64](https://github.com/Sparkz400/industrial-performance-dashboard/commit/6bb3400fef38313d82978f9451f7a82df368faa1)).
   Profiles can declare supported endpoint builds (`supportedEndpoints`); the read-only
   preview compares them with the endpoint's OPC UA BuildInfo and warns on a mismatch or
   an incomplete report (`endpointSupport.test.ts`, `test-production.mjs`).
@@ -258,14 +258,14 @@ below retain their unfulfilled acceptance criteria.
   gateway before adding a native driver unless the pilot establishes a clear need.
   Progress: the read-only Modbus TCP gateway normalizes identity, quality, timestamps and
   reconnects against an owned two-unit fixture ([gateway scope](docs/LEGACY_GATEWAY.md),
-  [PR #57](https://github.com/Sparkz400/performance_dashboard/pull/57)). Blocker: an
+  [PR #57](https://github.com/Sparkz400/industrial-performance-dashboard/commit/ff230f3be18128fe60d1c412b63508a083060314)). Blocker: an
   actual legacy device from the pilot inventory (P01).
 - [x] **C06 — Add MQTT ingestion and evaluate Sparkplug** · P2 · M2 · New · XL. Depends: C05.
   Done: authenticated TLS, topic authorization, mapping validation and duplicate/out-of-order
   fixtures pass. If Sparkplug is selected, qualify birth/death, rebirth, session and metric
   identity; broker delivery guarantees are not advertised as end-to-end exactly-once history.
   Decision 2026-10-29: DEFER until P01 names an MQTT-only source; Sparkplug rebirth commands would need an explicit exception to read-only operation. [decision](docs/RESEARCH_DECISIONS.md#c06--add-mqtt-ingestion-and-evaluate-sparkplug).
-  Completed ([PR #77](https://github.com/Sparkz400/performance_dashboard/pull/77); deferral lifted by the owner; plain MQTT, Sparkplug not selected): `mqtts` sources with a pinned CA,
+  Completed ([PR #77](https://github.com/Sparkz400/industrial-performance-dashboard/commit/8534f6c7d4d343c1fd2ccb62e4c4ab1bc521aa13); deferral lifted by the owner; plain MQTT, Sparkplug not selected): `mqtts` sources with a pinned CA,
   sealed subscribe-only credentials and exact-topic JSON-pointer mappings; QoS 1 with acknowledgment only after the
   durable spool; deterministic reading identity so redeliveries are stored once; refused messages counted
   (`test-mqtt-ingestion.mjs` on an owned TLS broker with ACLs, [scope](docs/PRODUCTION_WORKFLOW.md#mqtt-sources)).
@@ -281,14 +281,14 @@ below retain their unfulfilled acceptance criteria.
   Progress: Modbus TCP (read-only 03/04) is the provisional adapter with owned fixtures.
   Blocker: ranking needs the real pilot device inventory (P01).
   Decision 2026-10-29: DEFER. Modbus TCP 03/04 stays the only provisional adapter; rank options by the documented rule once the P01 inventory exists. [decision](docs/RESEARCH_DECISIONS.md#c07--select-one-brownfield-protocol-extension).
-  Progress ([PR #77](https://github.com/Sparkz400/performance_dashboard/pull/77)): serial RTU devices through an RTU-to-TCP gateway use the existing adapter by unit identifier
+  Progress ([PR #77](https://github.com/Sparkz400/industrial-performance-dashboard/commit/8534f6c7d4d343c1fd2ccb62e4c4ab1bc521aa13)): serial RTU devices through an RTU-to-TCP gateway use the existing adapter by unit identifier
   (`modbusRead.test.ts` two-unit gateway fixture, [recipe](docs/LEGACY_GATEWAY.md#serial-rtu-devices-through-a-tcp-gateway));
   unsupported devices are listed in [compatibility](docs/COMPATIBILITY.md). Still open: ranking against the P01 inventory.
 - [x] **C08 — Suggest mappings from OPC UA information models** · P2 · M3 · New · L. Depends: C04.
   Done: detect declared Machinery/selected companion-model capabilities using namespace
   URIs and type information; show suggestions with provenance and confidence, require
   approval, and fall back cleanly when a server only exposes proprietary tags.
-  Completed ([PR #76](https://github.com/Sparkz400/performance_dashboard/pull/76)): commissioning detects companion models by namespace URI, proposes a declared
+  Completed ([PR #76](https://github.com/Sparkz400/industrial-performance-dashboard/commit/53459ff65a35d922f0954e99d98ac61f6a95f4b5)): commissioning detects companion models by namespace URI, proposes a declared
   Machinery item state (CurrentState/Number, Machinery 1.04 state numbers, NotAvailable unmapped) with
   high confidence and name matches with low confidence, each with browse path, type and rule; proposals
   only fill the reviewed form, and servers without a model are reported as such
@@ -300,9 +300,9 @@ below retain their unfulfilled acceptance criteria.
   are configurable per endpoint and never assumed identical across machines.
   Progress: Connection diagnostics show requested/revised sampling, monitored-item
   status, queue settings, reconnect observations and freshness
-  ([PR #64](https://github.com/Sparkz400/performance_dashboard/pull/64),
+  ([PR #64](https://github.com/Sparkz400/industrial-performance-dashboard/commit/6bb3400fef38313d82978f9451f7a82df368faa1),
   [scope](docs/FACTORY_OPERATIONS.md#connection-diagnostics-and-alarm-review)); sampling
-  is configurable per signal. Completed ([PR #69](https://github.com/Sparkz400/performance_dashboard/pull/69)): per-endpoint publishing interval, queue size and
+  is configurable per signal. Completed ([PR #69](https://github.com/Sparkz400/industrial-performance-dashboard/commit/b605dc1a4bf9eaf0f4cf07bb50f9eadae56fd15b)): per-endpoint publishing interval, queue size and
   notifications per publish in the machine form; `test-subscription-limits.mjs` shows requested/revised
   values and server overflow indications with a queue of 2, then refuses and restores seven clients
   on one owned server and records spread first reconnect delays (node-opcua drops the randomisation
@@ -323,13 +323,13 @@ below retain their unfulfilled acceptance criteria.
   Done: machine/source identity, namespace URI, signal type, raw value, quality, units,
   source/receive time and event ID survive storage/replay; two machines sharing a key
   remain distinct. Migrations preserve existing measurements and document ambiguous legacy rows.
-  Completed: [PR #40](https://github.com/Sparkz400/performance_dashboard/pull/40);
+  Completed: [PR #40](https://github.com/Sparkz400/industrial-performance-dashboard/commit/61e658e3e3a451fc0dda1424acb573cd04f00986);
   [validation and limits](docs/P0_ACCEPTANCE.md).
 - [x] **H02 — Represent the complete selected trend interval** · P0 · M0 · Improve · M. Depends: H01.
   Done: dense short and long windows include the end of the requested interval through
   bounded aggregation/pagination, rather than silently returning the oldest 2,000 samples;
   responses disclose resolution and any truncation, with regression tests above the cap.
-  Completed: [PR #40](https://github.com/Sparkz400/performance_dashboard/pull/40);
+  Completed: [PR #40](https://github.com/Sparkz400/industrial-performance-dashboard/commit/61e658e3e3a451fc0dda1424acb573cd04f00986);
   [validation and limits](docs/P0_ACCEPTANCE.md).
 - [x] **H03 — Carry coverage and quality into every view** · P0 · M0 · Improve · M. Depends: H02.
   Done: trend, tooltip, KPI and report contracts distinguish bad quality, missing samples,
@@ -340,13 +340,13 @@ below retain their unfulfilled acceptance criteria.
   propagates quality/staleness/unknown states and exposes source evidence; see
   [integrity verification](docs/DATA_INTEGRITY.md#verification). Experimental screens
   retain their separate qualification requirements.
-  Completed software: [implementation `019be8e0`](https://github.com/Sparkz400/performance_dashboard/commit/019be8e068e06e3abbb0ab14c472ca58c61d508e);
+  Completed software: [implementation `45f1190b`](https://github.com/Sparkz400/industrial-performance-dashboard/commit/45f1190babeb040ba551230349485c689b85e765);
   [verification and separate qualification boundaries](docs/DATA_INTEGRITY.md#local-checkpoint-validation--2026-10-28).
 - [x] **H04 — Stream and bound historical exports** · P1 · M2 · Improve · M. Depends: H01.
   Done: large exports use bounded memory, cancellation and query limits, retain identity,
   units, timestamps and quality, and clearly label raw versus aggregated output. Protect
   spreadsheet consumers from formula injection and test partial/failing downloads.
-  Completed: [PR #59](https://github.com/Sparkz400/performance_dashboard/pull/59);
+  Completed: [PR #59](https://github.com/Sparkz400/industrial-performance-dashboard/commit/3b2da7a02e3f60810b098bc9c61a800e6b52a6f4);
   `scripts/test-history.mjs` (200,000-row stream, disconnected-reader cursor release,
   explicit aggregation); [contract](docs/DAILY_OPERATIONS.md#history-storage-and-retention).
 - [x] **H05 — Introduce an explicit retention policy** · P1 · M2 · New · L. Depends: D04, H04.
@@ -354,8 +354,8 @@ below retain their unfulfilled acceptance criteria.
   schedule bounded cleanup and verify backup/restore interactions. No historical data
   is deleted by default merely because a new version was installed.
   Completed: opt-in policy, exact reviewed previews, protected evidence and bounded
-  deletion ([PR #59](https://github.com/Sparkz400/performance_dashboard/pull/59),
-  [PR #62](https://github.com/Sparkz400/performance_dashboard/pull/62)). [PR #67](https://github.com/Sparkz400/performance_dashboard/pull/67)
+  deletion ([PR #59](https://github.com/Sparkz400/industrial-performance-dashboard/commit/3b2da7a02e3f60810b098bc9c61a800e6b52a6f4),
+  [PR #62](https://github.com/Sparkz400/industrial-performance-dashboard/commit/f0de0b664cdb8f09d6a156092d07c2227c51fab2)). [PR #67](https://github.com/Sparkz400/industrial-performance-dashboard/commit/1b2961679dce2f41023e25b78b254739ebb8d548)
   makes restores cancel pending deletions; `test-operations.mjs` backs up while a deletion
   is scheduled, runs it on the source, restores, and proves the raw rows return, no summary
   double-counts them and neither the schedule nor a replay deletes anything.
@@ -364,15 +364,15 @@ below retain their unfulfilled acceptance criteria.
   and rollups retaining count, extrema and quality coverage. Compare raw/aggregate results
   and preserve state durations and counter semantics instead of averaging every tag.
   Progress: hourly quality summaries retain counts/status for removed rows
-  ([PR #59](https://github.com/Sparkz400/performance_dashboard/pull/59)). Remaining: index
-  benchmark and raw/aggregate comparison on a sustained dataset (D04). [PR #69](https://github.com/Sparkz400/performance_dashboard/pull/69): `test-history.mjs`
+  ([PR #59](https://github.com/Sparkz400/industrial-performance-dashboard/commit/3b2da7a02e3f60810b098bc9c61a800e6b52a6f4)). Remaining: index
+  benchmark and raw/aggregate comparison on a sustained dataset (D04). [PR #69](https://github.com/Sparkz400/industrial-performance-dashboard/commit/b605dc1a4bf9eaf0f4cf07bb50f9eadae56fd15b): `test-history.mjs`
   shows raw and retained-summary answers identical for 72 hourly buckets; `benchmark-history.mjs`
   records endpoint timings and index use on 5.2 million synthetic rows ([capacity](docs/CAPACITY.md)).
-  Completed ([PR #73](https://github.com/Sparkz400/performance_dashboard/pull/73)): retention keeps per-hour seconds per production state and counter
+  Completed ([PR #73](https://github.com/Sparkz400/industrial-performance-dashboard/commit/4efe18c7be0b97879b0ee380fca34ec6ef0991ad)): retention keeps per-hour seconds per production state and counter
   increments (gap, reset and rollover rules of the profile) for commissioned production signals;
   `test-history-rollups.mjs` removes 6,006 readings in two batches and finds the kept values equal to
   the shift calculation on those readings ([scope](docs/DAILY_OPERATIONS.md)).
-  Decision ([PR #74](https://github.com/Sparkz400/performance_dashboard/pull/74)): no report fallback to rollups is needed. Shift reports keep their raw
+  Decision ([PR #74](https://github.com/Sparkz400/industrial-performance-dashboard/commit/c302c5eca2d76c063a9718ca99e0c1132cae9dd6)): no report fallback to rollups is needed. Shift reports keep their raw
   readings because retention protects every recorded shift, and the configurable OEE widget
   uses its own mapping, so it shows removed windows as unknown instead of borrowing profile
   rollups ([scope](docs/DAILY_OPERATIONS.md#history-storage-and-retention)).
@@ -380,14 +380,14 @@ below retain their unfulfilled acceptance criteria.
   Done: event-time ordering, duplicate identities and late arrivals have a defined policy;
   affected aggregates are recomputed with provenance and finalized reports keep their
   original revision. Test out-of-order timestamps and invalid/future clock readings.
-  Completed software: [implementation `019be8e0`](https://github.com/Sparkz400/performance_dashboard/commit/019be8e068e06e3abbb0ab14c472ca58c61d508e);
+  Completed software: [implementation `45f1190b`](https://github.com/Sparkz400/industrial-performance-dashboard/commit/45f1190babeb040ba551230349485c689b85e765);
   [verification and separate qualification boundaries](docs/DATA_INTEGRITY.md#local-checkpoint-validation--2026-10-28).
 - [x] **H08 — Complete authenticated edge-to-central history** · P2 · M4 · Improve · XL. Depends: F04, H01, I01, E01.
   Done: edge identity and allowed schemas are checked; receiver writes canonical records
   transactionally and acknowledges committed identities. Resume after lost responses,
   partial batches and process crashes without duplicates or silent loss; revoke a node.
   Decision 2026-10-29: DEFER until a sponsor names at least two sites and central viewers; I01 and site-qualified identity come first. [decision](docs/RESEARCH_DECISIONS.md#h08--complete-authenticated-edge-to-central-history).
-  Completed ([PR #78](https://github.com/Sparkz400/performance_dashboard/pull/78); deferral lifted by the owner): enrolled edges with hashed, revocable tokens over pinned TLS
+  Completed ([PR #78](https://github.com/Sparkz400/industrial-performance-dashboard/commit/cea9c78eb719520eda6865eabce5a1fb93ddc59f); deferral lifted by the owner): enrolled edges with hashed, revocable tokens over pinned TLS
   send committed rows; the central installation checks schema versions, stores site-qualified rows once per source
   event in one transaction and acknowledges only committed batches; the edge cursor follows the acknowledgment
   (`test-edge-history.mjs`: lost responses, refused partial batches, crash and restart, revocation, colliding
@@ -397,8 +397,8 @@ below retain their unfulfilled acceptance criteria.
   export/quarantine recovery has audit evidence. Define backpressure and alert thresholds
   using measured capacity, while preserving all acknowledged records within that boundary.
   Progress: One-million-event cap, 64 MiB reserve and visible backlog/failure status stop acquisition before loss.
-  Measured disk runway and storage incidents ([PR #62](https://github.com/Sparkz400/performance_dashboard/pull/62))
-  and reviewed retention (H05) are implemented. [PR #69](https://github.com/Sparkz400/performance_dashboard/pull/69): capacity, reserve, backlog-age and runway
+  Measured disk runway and storage incidents ([PR #62](https://github.com/Sparkz400/industrial-performance-dashboard/commit/f0de0b664cdb8f09d6a156092d07c2227c51fab2))
+  and reviewed retention (H05) are implemented. [PR #69](https://github.com/Sparkz400/industrial-performance-dashboard/commit/b605dc1a4bf9eaf0f4cf07bb50f9eadae56fd15b): capacity, reserve, backlog-age and runway
   thresholds are configurable (80% capacity warns before the stop); operators see spool bytes, age,
   rows written per minute and the last write failure; records PostgreSQL refuses are quarantined on
   the collector with audited export/retry (`test-spool-quarantine.mjs`). Operators also see the net
@@ -409,7 +409,7 @@ below retain their unfulfilled acceptance criteria.
   Done: a bounded expression model supports units, quality propagation and versioning;
   no arbitrary server code executes. Test division by zero, incompatible units, missing
   inputs and replay reproducibility before using a derived value in production KPIs.
-  Completed software: [implementation `019be8e0`](https://github.com/Sparkz400/performance_dashboard/commit/019be8e068e06e3abbb0ab14c472ca58c61d508e);
+  Completed software: [implementation `45f1190b`](https://github.com/Sparkz400/industrial-performance-dashboard/commit/45f1190babeb040ba551230349485c689b85e765);
   [verification and separate qualification boundaries](docs/DATA_INTEGRITY.md#local-checkpoint-validation--2026-10-28).
 ## Production and OEE
 
@@ -417,7 +417,7 @@ below retain their unfulfilled acceptance criteria.
   Done: site timezone, overnight shifts, breaks, holidays and DST transitions produce
   explicit planned-production windows; no double-counting at boundaries. Explain the
   difference between scheduled time, observed time and missing coverage.
-  Completed: [PR #59](https://github.com/Sparkz400/performance_dashboard/pull/59);
+  Completed: [PR #59](https://github.com/Sparkz400/industrial-performance-dashboard/commit/3b2da7a02e3f60810b098bc9c61a800e6b52a6f4);
   recurring IANA calendars, holidays, DST rejection/disambiguation and repeat-safe
   publication in `scripts/test-daily-workflows.mjs`;
   [contract](docs/DAILY_OPERATIONS.md#calendars-product-runs-and-frozen-reports).
@@ -426,21 +426,21 @@ below retain their unfulfilled acceptance criteria.
   Done: detected stops can be categorized, split or corrected with actor/reason/history;
   planned/unplanned/unknown are distinct, overlaps are rejected, and corrected results
   can be reproduced without destroying the original machine timeline.
-  Completed: [PR #51](https://github.com/Sparkz400/performance_dashboard/pull/51); [tests and limits](docs/P0_ACCEPTANCE.md#production-workflow-wave).
+  Completed: [PR #51](https://github.com/Sparkz400/industrial-performance-dashboard/commit/8525401e4318625ad27ff720d72510f86fbd797e); [tests and limits](docs/P0_ACCEPTANCE.md#production-workflow-wave).
 
 - [x] **O03 — Make OEE explainable down to its inputs** · P1 · M1 · Improve · M. Depends: O02.
   Done: drill from availability/performance/quality to mapped signals, production window,
   excluded periods and counts; identify suspicious values above 100% without silently
   clamping them. Show missing prerequisites and the calculation revision.
-  Completed: [PR #51](https://github.com/Sparkz400/performance_dashboard/pull/51); [tests and limits](docs/P0_ACCEPTANCE.md#production-workflow-wave).
+  Completed: [PR #51](https://github.com/Sparkz400/industrial-performance-dashboard/commit/8525401e4318625ad27ff720d72510f86fbd797e); [tests and limits](docs/P0_ACCEPTANCE.md#production-workflow-wave).
 
 - [x] **O04 — Add product and work-order context** · P1 · M1 · New · L. Depends: O01, C04.
   Done: jobs have stable IDs, product, target quantity, ideal cycle and effective periods;
   selecting a job does not write to the machine. Product changes preserve historical
   context and prevent current standards from silently altering older OEE results.
-  Completed: [PR #59](https://github.com/Sparkz400/performance_dashboard/pull/59) (up to
+  Completed: [PR #59](https://github.com/Sparkz400/industrial-performance-dashboard/commit/3b2da7a02e3f60810b098bc9c61a800e6b52a6f4) (up to
   thirty non-overlapping product runs per shift, each with job/target/ideal cycle, frozen
-  report revisions) and [PR #64](https://github.com/Sparkz400/performance_dashboard/pull/64)
+  report revisions) and [PR #64](https://github.com/Sparkz400/industrial-performance-dashboard/commit/6bb3400fef38313d82978f9451f7a82df368faa1)
   (stable external work-order identities); `test-daily-workflows.mjs`, `test-work-orders.mjs`.
 
 - [x] **O05 — Qualify counters, rejects and manual quantities** · P1 · M1 · Improve · L. Depends: O04.
@@ -448,9 +448,9 @@ below retain their unfulfilled acceptance criteria.
   manual entries are timestamped deltas or declared snapshots with correction history.
   Tests prevent duplicated totals, negative production and inferred perfect quality.
   Completed: reset-to-zero, reject-decrease and declared rollover with an explicit modulus
-  ([PR #59](https://github.com/Sparkz400/performance_dashboard/pull/59)); revisioned operator
-  declarations ([PR #57](https://github.com/Sparkz400/performance_dashboard/pull/57)).
-  [PR #67](https://github.com/Sparkz400/performance_dashboard/pull/67) applies the latest
+  ([PR #59](https://github.com/Sparkz400/industrial-performance-dashboard/commit/3b2da7a02e3f60810b098bc9c61a800e6b52a6f4)); revisioned operator
+  declarations ([PR #57](https://github.com/Sparkz400/industrial-performance-dashboard/commit/ff230f3be18128fe60d1c412b63508a083060314)).
+  [PR #67](https://github.com/Sparkz400/industrial-performance-dashboard/commit/1b2961679dce2f41023e25b78b254739ebb8d548) applies the latest
   reviewed declaration as a declared shift snapshot: it
   replaces only incomplete counters, is labelled, never verifies the shift, and is flagged
   when complete counters differ (`shiftCalculation.test.ts`, `test-daily-workflows.mjs`).
@@ -461,8 +461,8 @@ below retain their unfulfilled acceptance criteria.
   context; overlapping runs and unobserved transitions remain visible. Compare comparable
   changeovers rather than ranking unrelated jobs or operators.
   Progress: changeover is an explicit stop category with energy/loss accounting
-  ([PR #59](https://github.com/Sparkz400/performance_dashboard/pull/59)).
-  Completed ([PR #74](https://github.com/Sparkz400/performance_dashboard/pull/74)): a changeover runs from the last running state of one product run to the
+  ([PR #59](https://github.com/Sparkz400/industrial-performance-dashboard/commit/3b2da7a02e3f60810b098bc9c61a800e6b52a6f4)).
+  Completed ([PR #74](https://github.com/Sparkz400/industrial-performance-dashboard/commit/c302c5eca2d76c063a9718ca99e0c1132cae9dd6)): a changeover runs from the last running state of one product run to the
   first of the next product, minus breaks, beside operator-classified changeover time; unknown
   state, runs without running state and cross-shift transitions are listed unmeasured (runs inside
   a shift cannot overlap); only the same transition on the same machine is grouped against an
@@ -473,10 +473,10 @@ below retain their unfulfilled acceptance criteria.
   percentiles and loss Pareto preserve acquisition-resolution limits. A 1 Hz sample
   stream must not claim precise detection of sub-second events.
   Progress: line investigations report bounded microstops and p50/p90/p95 cycle durations
-  ([PR #62](https://github.com/Sparkz400/performance_dashboard/pull/62),
+  ([PR #62](https://github.com/Sparkz400/industrial-performance-dashboard/commit/f0de0b664cdb8f09d6a156092d07c2227c51fab2),
   [scope](docs/QUALITY_LINE_OPERATIONS.md#production-line-investigations)). Remaining:
   histograms and an explicit acquisition-resolution limit on short-stop detection.
-  Completed ([PR #71](https://github.com/Sparkz400/performance_dashboard/pull/71)): ten-bin cycle histograms, a loss Pareto, and microstops withheld when the
+  Completed ([PR #71](https://github.com/Sparkz400/industrial-performance-dashboard/commit/5e5f5ced639aa57f1915c51308fe2502d02c22d1)): ten-bin cycle histograms, a loss Pareto, and microstops withheld when the
   threshold is under two state sampling intervals (± one interval otherwise)
   ([scope](docs/QUALITY_LINE_OPERATIONS.md#production-line-investigations), `test-line-analysis.mjs`).
 - [ ] **O08 — Add line topology and bottleneck analysis** · P2 · M3 · New · XL. Depends: O07, O05.
@@ -484,7 +484,7 @@ below retain their unfulfilled acceptance criteria.
   against a known line scenario. Report candidate constraints and uncertainty rather
   than equating correlated downtime with proven root cause.
   Progress: acyclic line definitions with buffers, blocked/starved states and withheld
-  low-coverage candidates are implemented ([PR #62](https://github.com/Sparkz400/performance_dashboard/pull/62)).
+  low-coverage candidates are implemented ([PR #62](https://github.com/Sparkz400/industrial-performance-dashboard/commit/f0de0b664cdb8f09d6a156092d07c2227c51fab2)).
   Remaining: validation against a known physical line scenario.
 - [ ] **O09 — Reconcile a shift against independent evidence** · P1 · M1 · Improve · M. Depends: O01, O04.
   Done: a reconciliation view compares source counters, accepted good/reject quantities,
@@ -500,7 +500,7 @@ below retain their unfulfilled acceptance criteria.
   Done: authorized manual counts/state intervals and approved sensor/gateway signals can
   support a bounded workflow; provenance and coverage distinguish manual from automatic
   evidence. Users cannot manufacture a complete OEE number from missing inputs.
-  Completed ([PR #75](https://github.com/Sparkz400/performance_dashboard/pull/75)): profiles may leave out the state and/or counter signals (no signals: never
+  Completed ([PR #75](https://github.com/Sparkz400/industrial-performance-dashboard/commit/2ab63a7760ecf6f854010675e504f2a9b3c5b955)): profiles may leave out the state and/or counter signals (no signals: never
   connected); operators declare state intervals that supervisors review; reviewed declarations fill
   only unknown time, observed state wins over a contradiction and disagreeing declarations stay
   unknown; reports name the state source, never verify with manual evidence and leave OEE unknown
@@ -520,9 +520,9 @@ below retain their unfulfilled acceptance criteria.
   Done: widgets consistently show last measurement, connection state, missing coverage
   and empty/error states; stale data cannot resemble a live healthy machine. Verify
   small-screen and wall-display readability with real rendered examples.
-  Completed: [PR #59](https://github.com/Sparkz400/performance_dashboard/pull/59)
+  Completed: [PR #59](https://github.com/Sparkz400/industrial-performance-dashboard/commit/3b2da7a02e3f60810b098bc9c61a800e6b52a6f4)
   (consistent freshness, 390-pixel and wallboard browser flows) and
-  [PR #65](https://github.com/Sparkz400/performance_dashboard/pull/65) (generated widget
+  [PR #65](https://github.com/Sparkz400/industrial-performance-dashboard/commit/90a397f7e6472b127e9bfa4b3df31ed21acc3f06) (generated widget
   data replaced by evidence-backed unknown/stale/bad-quality states;
   [verification](docs/DATA_INTEGRITY.md#verification)). Viewing-distance acceptance stays in U05.
 - [ ] **U03 — Create a focused operator workspace** · P1 · M1 · New · L. Depends: O02, O04.
@@ -538,7 +538,7 @@ below retain their unfulfilled acceptance criteria.
   Done: notes link to machine/job/interval, have an owner and resolved/open state, and
   appear in the next handover. Edits are attributable; attachments, if enabled, are
   size/type constrained and permission checked.
-  Completed: [PR #57](https://github.com/Sparkz400/performance_dashboard/pull/57);
+  Completed: [PR #57](https://github.com/Sparkz400/industrial-performance-dashboard/commit/ff230f3be18128fe60d1c412b63508a083060314);
   durable idempotent entries, immutable revisions, ownership, due dates, interval/shift
   validation and conflict protection in `scripts/test-operator.mjs`; attachments are
   disabled. [Workflow](docs/OPERATOR_WORKFLOW.md).
@@ -554,8 +554,8 @@ below retain their unfulfilled acceptance criteria.
   non-drag alternatives, semantic labels and screen-reader status; test contrast, zoom,
   reduced motion and touch targets against an explicit WCAG 2.2 acceptance checklist.
   Progress: keyboard focus, skip link, 44-pixel coarse-pointer targets and touch flows
-  are browser tested ([PR #59](https://github.com/Sparkz400/performance_dashboard/pull/59)).
-  Software implemented ([PR #70](https://github.com/Sparkz400/performance_dashboard/pull/70)): [WCAG 2.2 checklist](docs/ACCESSIBILITY.md); `test-accessibility.mjs`: zero
+  are browser tested ([PR #59](https://github.com/Sparkz400/industrial-performance-dashboard/commit/3b2da7a02e3f60810b098bc9c61a800e6b52a6f4)).
+  Software implemented ([PR #70](https://github.com/Sparkz400/industrial-performance-dashboard/commit/e2673a14c8e3a215f3a35335ecd05d1a31c55be8)): [WCAG 2.2 checklist](docs/ACCESSIBILITY.md); `test-accessibility.mjs`: zero
   axe A/AA findings on seven screens, keyboard login and widget layout menu (2.5.7), reduced motion,
   320 px reflow and live regions. Open as a separate manual step: a screen-reader walkthrough and
   200 % text zoom and focus-obscuring checks on the operator device. Reopened 2026-10-31:
@@ -565,7 +565,7 @@ below retain their unfulfilled acceptance criteria.
   English/German, dates, decimal formats and display units follow a declared locale.
   Stored measurement units remain unchanged by display preferences.
   Completed: role-focused navigation and English/German core workflows
-  ([PR #59](https://github.com/Sparkz400/performance_dashboard/pull/59)); [PR #67](https://github.com/Sparkz400/performance_dashboard/pull/67)
+  ([PR #59](https://github.com/Sparkz400/industrial-performance-dashboard/commit/3b2da7a02e3f60810b098bc9c61a800e6b52a6f4)); [PR #67](https://github.com/Sparkz400/industrial-performance-dashboard/commit/1b2961679dce2f41023e25b78b254739ebb8d548)
   adds a searchable machine picker and a per-account remembered machine/tab on Daily
   operations, and shared language-aware number, percent and date formatting
   (`i18n.test.ts`, `test-daily-workflows.mjs`). Scope: units are shown exactly as stored
@@ -574,13 +574,13 @@ below retain their unfulfilled acceptance criteria.
   Done: templates bind verified signals, stale/bad quality is visible, and users can
   navigate from a component to history and maintenance context. Sanitized content cannot
   escape its boundary; describe this as visualization, not a physics simulation.
-  Completed: [PR #64](https://github.com/Sparkz400/performance_dashboard/pull/64);
+  Completed: [PR #64](https://github.com/Sparkz400/industrial-performance-dashboard/commit/6bb3400fef38313d82978f9451f7a82df368faa1);
   `scripts/test-asset-overview.mjs`; [scope](docs/FACTORY_OPERATIONS.md#practical-asset-overview).
 - [x] **U09 — Define a safe offline operator mode** · P2 · M3 · New · L. Depends: U03, I01.
   Done: cached data is explicitly stale, logout clears protected local material, and
   queued application edits have stable identities, conflict review and expiry. A reconnect
   does not duplicate notes/counts or imply machine actions occurred while offline.
-  Completed software: [implementation `019be8e0`](https://github.com/Sparkz400/performance_dashboard/commit/019be8e068e06e3abbb0ab14c472ca58c61d508e);
+  Completed software: [implementation `45f1190b`](https://github.com/Sparkz400/industrial-performance-dashboard/commit/45f1190babeb040ba551230349485c689b85e765);
   [verification and separate qualification boundaries](docs/DATA_INTEGRITY.md#local-checkpoint-validation--2026-10-28).
 - [ ] **U10 — Reduce dashboard loading and rendering cost** · P1 · M2 · Improve · M. Depends: U02, D04.
   Done: measure startup, navigation, memory and live-update behavior on an ordinary
@@ -601,13 +601,13 @@ below retain their unfulfilled acceptance criteria.
   Done: one documented rule/event model connects configuration, evaluation, history and
   subscriptions; migrate existing rules without duplicate notifications. Active, cleared,
   acknowledged and unknown states have consistent semantics across API and UI.
-  Completed: [PR #51](https://github.com/Sparkz400/performance_dashboard/pull/51); [tests and limits](docs/P0_ACCEPTANCE.md#production-workflow-wave).
+  Completed: [PR #51](https://github.com/Sparkz400/industrial-performance-dashboard/commit/8525401e4318625ad27ff720d72510f86fbd797e); [tests and limits](docs/P0_ACCEPTANCE.md#production-workflow-wave).
 
 - [x] **A02 — Add debounce, hysteresis and minimum duration** · P1 · M1 · Improve · M. Depends: A01.
   Done: noisy thresholds do not flood history; boundaries and clear conditions are
   documented and replay-tested. Bad/stale input suspends or changes evaluation explicitly
   instead of producing a false recovery.
-  Completed: [PR #57](https://github.com/Sparkz400/performance_dashboard/pull/57);
+  Completed: [PR #57](https://github.com/Sparkz400/industrial-performance-dashboard/commit/ff230f3be18128fe60d1c412b63508a083060314);
   persistent trigger/recovery holds, hysteresis, gap/quality/order resets and UI
   configuration with unit and owned replay tests (`scripts/test-unattended-alarms.mjs`);
   [unattended operation](docs/UNATTENDED_OPERATION.md).
@@ -615,7 +615,7 @@ below retain their unfulfilled acceptance criteria.
   Done: users can distinguish machine-condition alarms from disconnected endpoint,
   stale signal, bad quality and growing backlog; simulate each condition and verify
   recovery behavior without inventing machine state.
-  Completed: [PR #57](https://github.com/Sparkz400/performance_dashboard/pull/57);
+  Completed: [PR #57](https://github.com/Sparkz400/industrial-performance-dashboard/commit/ff230f3be18128fe60d1c412b63508a083060314);
   `scripts/test-unattended-alarms.mjs` raises and resolves stale-data, disconnected,
   bad-quality and collector-backlog incidents. External outage monitoring of the
   application itself remains a deployment responsibility ([unattended operation](docs/UNATTENDED_OPERATION.md)).
@@ -623,7 +623,7 @@ below retain their unfulfilled acceptance criteria.
   Done: acknowledgment records actor/time/comment, suppression is scoped and time-bounded,
   and expiration is visible. A dashboard acknowledgment never silently acknowledges
   or clears an alarm in the PLC.
-  Completed: [PR #62](https://github.com/Sparkz400/performance_dashboard/pull/62);
+  Completed: [PR #62](https://github.com/Sparkz400/industrial-performance-dashboard/commit/f0de0b664cdb8f09d6a156092d07c2227c51fab2);
   alarm owners/escalation owners, suppression with an explicit end within 24 hours and
   read-only acquisition; `scripts/test-quality-line.mjs`;
   [scope](docs/QUALITY_LINE_OPERATIONS.md#maintenance-actions-and-notifications).
@@ -633,9 +633,9 @@ below retain their unfulfilled acceptance criteria.
   Test restarts and a receiver outage without uncontrolled notification floods.
   Progress: Alarm webhooks have durable retries, HMAC signatures, stable receiver deduplication IDs and visible attempt status.
   UTC quiet hours and one-time overdue escalation through webhooks are implemented
-  ([PR #62](https://github.com/Sparkz400/performance_dashboard/pull/62)). Remaining:
+  ([PR #62](https://github.com/Sparkz400/industrial-performance-dashboard/commit/f0de0b664cdb8f09d6a156092d07c2227c51fab2)). Remaining:
   alarm email destinations and routing beyond webhooks.
-  Completed ([PR #72](https://github.com/Sparkz400/performance_dashboard/pull/72)): email destinations in the same durable outbox (quiet hours, retries, dead
+  Completed ([PR #72](https://github.com/Sparkz400/industrial-performance-dashboard/commit/52cf05b2671837ab84e515919c61efc23424f1a7)): email destinations in the same durable outbox (quiet hours, retries, dead
   letters, requeue; Message-ID = delivery ID), SMTP credentials only in the environment, and routing
   of every destination by lowest severity and machine. `test-alarm-email.mjs` routes three alarms,
   rides out a mail-server outage as one message and sets a destination up in the browser.
@@ -644,7 +644,7 @@ below retain their unfulfilled acceptance criteria.
   Done: show repeated/chattering alarms, acknowledgment delays and muted items; distinguish
   operator response time from delivery delay. Tune thresholds against replayed incidents
   and keep actionable history rather than deleting inconvenient events.
-  Completed: [PR #64](https://github.com/Sparkz400/performance_dashboard/pull/64);
+  Completed: [PR #64](https://github.com/Sparkz400/industrial-performance-dashboard/commit/6bb3400fef38313d82978f9451f7a82df368faa1);
   `scripts/test-operational-diagnostics.mjs`; read-only threshold replay and
   [scope](docs/FACTORY_OPERATIONS.md#connection-diagnostics-and-alarm-review).
 - [x] **A07 — Evaluate OPC UA Alarms and Conditions ingestion** · P2 · M3 · Research · L. Depends: A01, C02.
@@ -652,7 +652,7 @@ below retain their unfulfilled acceptance criteria.
   mapping with an owned server; preserve source event identity. Read-only observation is
   the default; PLC-side acknowledgment remains outside this task.
   Decision 2026-10-29: DEFER. S7-1500 A&C needs FW V2.9+ and a runtime licence; build once P01 confirms configured, wanted PLC alarms and approves ConditionRefresh as the only method call. [decision](docs/RESEARCH_DECISIONS.md#a07--evaluate-opc-ua-alarms-and-conditions-ingestion).
-  Completed ([PR #77](https://github.com/Sparkz400/performance_dashboard/pull/77); deferral lifted and ConditionRefresh approved by the owner): per-machine read-only observation
+  Completed ([PR #77](https://github.com/Sparkz400/industrial-performance-dashboard/commit/8534f6c7d4d343c1fd2ccb62e4c4ab1bc521aa13); deferral lifted and ConditionRefresh approved by the owner): per-machine read-only observation
   stores events with EventId, condition, source, severity, message and states, refreshes on connect, reconnect and
   RefreshRequired, marks replayed state, keeps information-only events and never acknowledges
   (`test-plc-alarms.mjs` on an owned server, [scope](docs/DAILY_OPERATIONS.md#plc-alarms)). The pilot's alarm
@@ -662,7 +662,7 @@ below retain their unfulfilled acceptance criteria.
   historical replay cannot silently suppress a new incident or resend every old one.
   Event time and evaluation time remain distinguishable.
   Progress: Rule/machine state and unique receipts survive evaluator restart and identical-timestamp replay; failed transactions consume no receipt/cooldown.
-  Completed: [PR #68](https://github.com/Sparkz400/performance_dashboard/pull/68) records every rule version with a database trigger and judges
+  Completed: [PR #68](https://github.com/Sparkz400/industrial-performance-dashboard/commit/6701f035a67835cbdd91d827b88b17a0699135b6) records every rule version with a database trigger and judges
   replayed samples by the version in force at receipt; uncovered samples are logged,
   not judged (`alarmConditions.test.ts`, `test-alarm-replay.mjs`;
   [policy](docs/UNATTENDED_OPERATION.md#reduce-noisy-alarms)).
@@ -673,13 +673,13 @@ below retain their unfulfilled acceptance criteria.
   Done: report planned time, quantities, loss reasons, OEE inputs and coverage for the
   exact shift/product scope; match the dashboard and independent fixture. Missing data
   and unresolved reconciliation prevent an unqualified verified label.
-  Completed: [PR #51](https://github.com/Sparkz400/performance_dashboard/pull/51); [tests and limits](docs/P0_ACCEPTANCE.md#production-workflow-wave).
+  Completed: [PR #51](https://github.com/Sparkz400/industrial-performance-dashboard/commit/8525401e4318625ad27ff720d72510f86fbd797e); [tests and limits](docs/P0_ACCEPTANCE.md#production-workflow-wave).
 
 - [x] **R02 — Make reports useful for daily decisions** · P1 · M1 · Improve · M. Depends: R01, U02.
   Done: include the largest losses, unresolved actions, data freshness and drill-through
   references with readable PDF/print layouts. Review a real rendered report; formatting
   must not hide incomplete data or change numeric precision silently.
-  Completed: [PR #68](https://github.com/Sparkz400/performance_dashboard/pull/68) adds open handover notes/actions linked to the shift (owner,
+  Completed: [PR #68](https://github.com/Sparkz400/industrial-performance-dashboard/commit/6701f035a67835cbdd91d827b88b17a0699135b6) adds open handover notes/actions linked to the shift (owner,
   priority, due time, `#id` reference) to the report JSON, page and printed PDF;
   `test-production.mjs` renders and prints it, `test-daily-workflows.mjs` checks ownership.
   Progress: Largest losses, gaps, inputs and readable print/JSON output are implemented and rendered.
@@ -691,7 +691,7 @@ below retain their unfulfilled acceptance criteria.
   Done: schedule timezone/DST, missed-run policy and stable run identity are explicit;
   retries do not create uncontrolled duplicate mail, and overlapping executions are
   bounded. Failed generation and failed delivery are separate statuses.
-  Completed: [PR #57](https://github.com/Sparkz400/performance_dashboard/pull/57);
+  Completed: [PR #57](https://github.com/Sparkz400/industrial-performance-dashboard/commit/ff230f3be18128fe60d1c412b63508a083060314);
   durable jobs/cursors, database locks, missed-slot catch-up, worker crash recovery and
   separate SMTP retry/partial-acceptance status in `scripts/test-report-jobs.mjs`. SMTP
   delivery is at least once; see [unattended operation](docs/UNATTENDED_OPERATION.md).
@@ -699,8 +699,8 @@ below retain their unfulfilled acceptance criteria.
   Done: exports record inputs, window, mapping/calculation revisions and generation time;
   a correction creates a new revision with a reason. Published reports can be reproduced
   or clearly identify why underlying retention prevents full regeneration.
-  Completed: immutable digest-bound revisions ([PR #59](https://github.com/Sparkz400/performance_dashboard/pull/59)).
-  [PR #67](https://github.com/Sparkz400/performance_dashboard/pull/67) requires a reason for every revision after the first and adds a
+  Completed: immutable digest-bound revisions ([PR #59](https://github.com/Sparkz400/industrial-performance-dashboard/commit/3b2da7a02e3f60810b098bc9c61a800e6b52a6f4)).
+  [PR #67](https://github.com/Sparkz400/industrial-performance-dashboard/commit/1b2961679dce2f41023e25b78b254739ebb8d548) requires a reason for every revision after the first and adds a
   read-only regeneration check that names changed sections and recorded causes (later
   corrections, late data, declarations, plan changes, retention in overlapping hours);
   `reportRevisionCheck.test.ts`, `test-daily-workflows.mjs` with browser.
@@ -709,7 +709,7 @@ below retain their unfulfilled acceptance criteria.
   Done: recipients/downloads are scoped, expired links fail, deleted schedules stop future
   delivery and stored PDFs follow a declared retention policy. Test unauthorized access
   to another report ID and stale links after permission changes.
-  Completed: [PR #68](https://github.com/Sparkz400/performance_dashboard/pull/68). Downloads stay administrator-only (no emailed links exist);
+  Completed: [PR #68](https://github.com/Sparkz400/industrial-performance-dashboard/commit/6701f035a67835cbdd91d827b88b17a0699135b6). Downloads stay administrator-only (no emailed links exist);
   deleting a schedule cancels queued runs and undelivered email; opt-in
   `REPORT_RETENTION_DAYS` removes old PDFs only inside the reports directory and answers
   410 afterwards; a demoted session loses access (`test-report-boundaries.mjs`;
@@ -718,7 +718,7 @@ below retain their unfulfilled acceptance criteria.
   Done: compare shifts/jobs/machines with product mix, scheduled time, quality coverage
   and corrections visible; allow energy/maintenance additions only when their inputs
   exist. Do not rank incomparable periods as if differences proved improvement.
-  Completed: FR03 in [PR #63](https://github.com/Sparkz400/performance_dashboard/pull/63);
+  Completed: FR03 in [PR #63](https://github.com/Sparkz400/industrial-performance-dashboard/commit/9a4adec5933601fa25b23a4897a06f5b81a70140);
   `scripts/test-period-comparisons.mjs`; [scope](docs/FACTORY_READINESS.md#fair-comparisons).
 
 ## Quality and traceability
@@ -729,8 +729,8 @@ below retain their unfulfilled acceptance criteria.
   records the process/product context and never silently trains on a fault period.
   Progress: reviewed SPC reference periods freeze ordered readings with a digest, require
   100 usable readings, positive variation, no rule signals and reviewer attestation, and
-  reproduce the NIST reference example ([PR #62](https://github.com/Sparkz400/performance_dashboard/pull/62),
-  [scope](docs/QUALITY_LINE_OPERATIONS.md#reviewed-spc-reference-periods)). Completed ([PR #70](https://github.com/Sparkz400/performance_dashboard/pull/70)):
+  reproduce the NIST reference example ([PR #62](https://github.com/Sparkz400/industrial-performance-dashboard/commit/f0de0b664cdb8f09d6a156092d07c2227c51fab2),
+  [scope](docs/QUALITY_LINE_OPERATIONS.md#reviewed-spc-reference-periods)). Completed ([PR #70](https://github.com/Sparkz400/industrial-performance-dashboard/commit/e2673a14c8e3a215f3a35335ecd05d1a31c55be8)):
   live windows count samples, restart after bad data, ignore re-sent timestamps, judge only
   full windows against a positive baseline and rebuild after a restart; CUSUM h corrected
   from 2.5σ to 5σ; candidates record alarms, stops and products and approval refuses a fault
@@ -741,8 +741,8 @@ below retain their unfulfilled acceptance criteria.
   distinguish specification from control limits. Cp/Cpk or other capability output
   requires a qualified baseline and shows sample size/assumptions instead of false precision.
   Progress: Cp/Cpk use separate specification limits and only an approved reference
-  period ([PR #62](https://github.com/Sparkz400/performance_dashboard/pull/62)).
-  Completed ([PR #72](https://github.com/Sparkz400/performance_dashboard/pull/72)): profiles declare individual measurements (I-MR) or rational subgroups
+  period ([PR #62](https://github.com/Sparkz400/industrial-performance-dashboard/commit/f0de0b664cdb8f09d6a156092d07c2227c51fab2)).
+  Completed ([PR #72](https://github.com/Sparkz400/industrial-performance-dashboard/commit/52cf05b2671837ab84e515919c61efc23424f1a7)): profiles declare individual measurements (I-MR) or rational subgroups
   (X̄-R, n 2–10); limits come from the approved reference with the standard constants and
   reproduce Montgomery's piston-ring case; attribute charts are refused because live signals carry
   no inspected-unit counts ([scope](docs/QUALITY_LINE_OPERATIONS.md#declared-control-charts),
@@ -752,9 +752,9 @@ below retain their unfulfilled acceptance criteria.
   retain history and do not double-count a reworked part as both new output and scrap.
   Manual inspection evidence is visibly distinct from automatic sensor evidence.
   Progress: attributable batch inspections, required defect reasons and owned rework
-  closed only by a newer passing inspection ([PR #62](https://github.com/Sparkz400/performance_dashboard/pull/62),
+  closed only by a newer passing inspection ([PR #62](https://github.com/Sparkz400/industrial-performance-dashboard/commit/f0de0b664cdb8f09d6a156092d07c2227c51fab2),
   [scope](docs/QUALITY_LINE_OPERATIONS.md#batch-quality-and-genealogy)). Recipes/batches
-  remain experimental. Completed ([PR #75](https://github.com/Sparkz400/performance_dashboard/pull/75)): append-only inspection plans per product and manual
+  remain experimental. Completed ([PR #75](https://github.com/Sparkz400/industrial-performance-dashboard/commit/2ab63a7760ecf6f854010675e504f2a9b3c5b955)): append-only inspection plans per product and manual
   inspections of a shift's job or runs; a passing reinspection moves parts from failed to reworked,
   corrections supersede with a reason, and the summary lists planned checks without inspection
   (`test-job-inspections.mjs`, [scope](docs/PRODUCTION_WORKFLOW.md#inspections-of-a-shifts-products)).
@@ -763,8 +763,8 @@ below retain their unfulfilled acceptance criteria.
   behavior; summary windows use actual batch boundaries and product context. Start/stop
   buttons clearly describe application records rather than PLC control.
   Progress: frozen batch recipes, `[startedAt, completedAt)` windows and unknown-aware
-  good-quality summaries ([PR #62](https://github.com/Sparkz400/performance_dashboard/pull/62)).
-  Completed ([PR #70](https://github.com/Sparkz400/performance_dashboard/pull/70)): per-machine start lock, conditional complete/abort, visible refusals and
+  good-quality summaries ([PR #62](https://github.com/Sparkz400/industrial-performance-dashboard/commit/f0de0b664cdb8f09d6a156092d07c2227c51fab2)).
+  Completed ([PR #70](https://github.com/Sparkz400/industrial-performance-dashboard/commit/e2673a14c8e3a215f3a35335ecd05d1a31c55be8)): per-machine start lock, conditional complete/abort, visible refusals and
   record-not-control labels; `test-batch-lifecycle.mjs` races starts five times, complete against
   abort, and checks an aborted batch makes no compliance claim. Recipes/batches stay experimental
   until a pilot validates the field meanings.
@@ -773,8 +773,8 @@ below retain their unfulfilled acceptance criteria.
   IDs and corrections; export a demonstrable trace query. Scope this to observed records,
   without promising a complete supply-chain or regulated recall system.
   Progress: declared lots, unit/quantity checks, cycle rejection and a bidirectional
-  bounded trace report ([PR #62](https://github.com/Sparkz400/performance_dashboard/pull/62)).
-  Completed ([PR #74](https://github.com/Sparkz400/performance_dashboard/pull/74)): appended lot corrections and voids with reason and actor; balances,
+  bounded trace report ([PR #62](https://github.com/Sparkz400/industrial-performance-dashboard/commit/f0de0b664cdb8f09d6a156092d07c2227c51fab2)).
+  Completed ([PR #74](https://github.com/Sparkz400/industrial-performance-dashboard/commit/c302c5eca2d76c063a9718ca99e0c1132cae9dd6)): appended lot corrections and voids with reason and actor; balances,
   cycle checks and the trace use the latest correction, void links stop connecting batches,
   and the trace exports every correction of its links (`test-lot-corrections.mjs`,
   [scope](docs/QUALITY_LINE_OPERATIONS.md#batch-quality-and-genealogy)). Recipes and batches
@@ -784,13 +784,13 @@ below retain their unfulfilled acceptance criteria.
   parameters; deviations retain time, quality and context. Recipe edits do not apply
   machine setpoints, and unavailable parameters are not treated as matching.
   Progress: batch parameters compare good-quality observed means with frozen tolerances;
-  missing parameters are unknown ([PR #62](https://github.com/Sparkz400/performance_dashboard/pull/62)).
+  missing parameters are unknown ([PR #62](https://github.com/Sparkz400/industrial-performance-dashboard/commit/f0de0b664cdb8f09d6a156092d07c2227c51fab2)).
   Remaining: qualification before the experimental recipe module is supported.
 - [x] **Q07 — Strengthen audit records without compliance overclaims** · P1 · M3 · Improve · L. Depends: F07, Q04.
   Done: verify concurrent integrity-chain updates, actor identity, signature purpose,
   correction reasons and exports; document database-admin/tamper boundaries. Keep
   regulatory claims disabled until a separate named validation program establishes them.
-  Completed ([PR #70](https://github.com/Sparkz400/performance_dashboard/pull/70)): serialised appends; checksum version 2 over every recorded field in
+  Completed ([PR #70](https://github.com/Sparkz400/industrial-performance-dashboard/commit/e2673a14c8e3a215f3a35335ecd05d1a31c55be8)): serialised appends; checksum version 2 over every recorded field in
   key-sorted JSON; link and content breaks reported with the latest checksum to keep elsewhere;
   signatures require the signer's password and a meaning, forged metadata is refused; the
   Part 11 checklist is replaced by an unvalidated feature status (`test-compliance-audit.mjs`,
@@ -803,9 +803,9 @@ below retain their unfulfilled acceptance criteria.
   an owner can close/reopen the application record with an audit trail. Existing CMMS
   identifiers can be stored without attempting to replace a complete CMMS.
   Progress: attributable append-only service history with incident links
-  ([PR #59](https://github.com/Sparkz400/performance_dashboard/pull/59)), alarm-linked
-  actions ([PR #62](https://github.com/Sparkz400/performance_dashboard/pull/62)) and CMMS
-  handoff identities (I04). Completed ([PR #75](https://github.com/Sparkz400/performance_dashboard/pull/75)): service records link a current classified stop and a
+  ([PR #59](https://github.com/Sparkz400/industrial-performance-dashboard/commit/3b2da7a02e3f60810b098bc9c61a800e6b52a6f4)), alarm-linked
+  actions ([PR #62](https://github.com/Sparkz400/industrial-performance-dashboard/commit/f0de0b664cdb8f09d6a156092d07c2227c51fab2)) and CMMS
+  handoff identities (I04). Completed ([PR #75](https://github.com/Sparkz400/industrial-performance-dashboard/commit/2ab63a7760ecf6f854010675e504f2a9b3c5b955)): service records link a current classified stop and a
   trend window that open the shift report and a prefilled replay, and keep up to ten type-checked
   attachments in the database, downloaded only as files (`test-maintenance-records.mjs`,
   [scope](docs/DAILY_OPERATIONS.md#maintenance)).
@@ -813,7 +813,7 @@ below retain their unfulfilled acceptance criteria.
   Done: runtime/cycle counters support explicit resets and service baselines; due/overdue
   states show missing-data uncertainty. Replacing a component does not erase the parent
   machine's lifetime measurements.
-  Completed: [PR #59](https://github.com/Sparkz400/performance_dashboard/pull/59);
+  Completed: [PR #59](https://github.com/Sparkz400/industrial-performance-dashboard/commit/3b2da7a02e3f60810b098bc9c61a800e6b52a6f4);
   calendar/runtime/cycle plans with snapshotted profiles, partial-observation states and
   service completion that rebaselines without deleting measurements
   (`scripts/test-daily-workflows.mjs`; [contract](docs/DAILY_OPERATIONS.md#maintenance)).
@@ -823,13 +823,13 @@ below retain their unfulfilled acceptance criteria.
   evidence and outcomes; measure false positives. No claim of predicting remaining life
   is made from an unvalidated threshold or insufficiently sampled vibration signal.
   Progress: alarm-linked actions record recovery/recurrence outcomes after service
-  ([PR #62](https://github.com/Sparkz400/performance_dashboard/pull/62)). Remaining:
+  ([PR #62](https://github.com/Sparkz400/industrial-performance-dashboard/commit/f0de0b664cdb8f09d6a156092d07c2227c51fab2)). Remaining:
   false-positive measurement against qualified thresholds.
 - [x] **M04 — Add trustworthy energy and utility accounting** · P2 · M3 · New · L. Depends: H01, O05.
   Done: distinguish power from energy, integrate only appropriate samples, handle meter
   resets and units, and report kWh or utility consumption per good unit with coverage.
   Reconcile one meter interval against an independent reading.
-  Completed: [PR #59](https://github.com/Sparkz400/performance_dashboard/pull/59);
+  Completed: [PR #59](https://github.com/Sparkz400/industrial-performance-dashboard/commit/3b2da7a02e3f60810b098bc9c61a800e6b52a6f4);
   cumulative-meter accounting, declared rollover, energy per good part with coverage and
   an independent reconciliation fixture in `scripts/test-daily-workflows.mjs`
   ([contract](docs/DAILY_OPERATIONS.md#energy-and-losses)). Physical meter calibration
@@ -838,14 +838,14 @@ below retain their unfulfilled acceptance criteria.
   Done: user-supplied tariff/currency/emission-factor versions and validity periods are
   explicit; missing factors stop the estimate. Label results as estimates with allocation
   assumptions, not billing-grade measurements or certified emissions statements.
-  Completed software: [implementation `019be8e0`](https://github.com/Sparkz400/performance_dashboard/commit/019be8e068e06e3abbb0ab14c472ca58c61d508e);
+  Completed software: [implementation `45f1190b`](https://github.com/Sparkz400/industrial-performance-dashboard/commit/45f1190babeb040ba551230349485c689b85e765);
   [verification and separate qualification boundaries](docs/DATA_INTEGRITY.md#local-checkpoint-validation--2026-10-28).
 - [x] **M06 — Compare idle losses and improvement actions** · P2 · M3 · New · M. Depends: M04, O02.
   Done: correlate consumption with production/idle states, show candidate avoidable usage
   and compare normalized periods after an action. Retain changes in product mix, operating
   hours and meter coverage so correlation is not presented as proof of causation.
-  Progress: idle/changeover energy ([PR #59](https://github.com/Sparkz400/performance_dashboard/pull/59))
-  and verified energy differences in fair comparisons (R06). Completed ([PR #75](https://github.com/Sparkz400/performance_dashboard/pull/75)): improvement
+  Progress: idle/changeover energy ([PR #59](https://github.com/Sparkz400/industrial-performance-dashboard/commit/3b2da7a02e3f60810b098bc9c61a800e6b52a6f4))
+  and verified energy differences in fair comparisons (R06). Completed ([PR #75](https://github.com/Sparkz400/industrial-performance-dashboard/commit/2ab63a7760ecf6f854010675e504f2a9b3c5b955)): improvement
   actions are judged against frozen revisions before and after them per scheduled hour, with product
   mix, hours and meter coverage shown and deltas withheld when unfair (`test-improvement-actions.mjs`,
   [scope](docs/DAILY_OPERATIONS.md#improvement-actions)).
@@ -856,7 +856,7 @@ below retain their unfulfilled acceptance criteria.
   Done: actual application events enter a durable queue with stable IDs, schema versions,
   scoped payloads, retries/backoff and dead-letter inspection; receivers can deduplicate.
   Test process failure around send/ack and keep outbound-request protections intact.
-  Completed ([PR #69](https://github.com/Sparkz400/performance_dashboard/pull/69)): alarm, health and CMMS events are written to `webhook_deliveries` in the
+  Completed ([PR #69](https://github.com/Sparkz400/industrial-performance-dashboard/commit/b605dc1a4bf9eaf0f4cf07bb50f9eadae56fd15b)): alarm, health and CMMS events are written to `webhook_deliveries` in the
   producing transaction; bodies carry the stable delivery `id` and `schemaVersion`; 100 failed
   attempts dead-letter with an incident, inspection and audited browser requeue under the same ID.
   `test-integration-outbox.mjs` kills a sender after the receiver got the event and before the
@@ -865,7 +865,7 @@ below retain their unfulfilled acceptance criteria.
   Done: document supported machine/history/job endpoints, errors, scopes, pagination,
   rate limits and version policy; supply runnable examples and contract tests. Align
   REST/tRPC ownership without rewriting working callers solely for architectural symmetry.
-  Completed ([PR #69](https://github.com/Sparkz400/performance_dashboard/pull/69)): [integration contract](docs/INTEGRATION_API.md) for assets, hourly summaries,
+  Completed ([PR #69](https://github.com/Sparkz400/industrial-performance-dashboard/commit/b605dc1a4bf9eaf0f4cf07bb50f9eadae56fd15b)): [integration contract](docs/INTEGRATION_API.md) for assets, hourly summaries,
   raw replay and work-order completions, with one error shape, grants, time-window paging, rate-limit
   headers and an additive-only v1 policy; tRPC stays browser-internal. `test-api-contract.mjs` runs the
   published `scripts/examples/integration-client.mjs`. The unmounted, stale Swagger draft was removed.
@@ -874,27 +874,27 @@ below retain their unfulfilled acceptance criteria.
   Done: import a sanitized order/product contract with preview, external IDs, idempotency
   and rejection reporting; export completion facts without silently editing ERP records.
   A named pilot validates field meanings before a vendor-specific connector is promised.
-  Completed: vendor-neutral file exchange in [PR #64](https://github.com/Sparkz400/performance_dashboard/pull/64);
+  Completed: vendor-neutral file exchange in [PR #64](https://github.com/Sparkz400/industrial-performance-dashboard/commit/6bb3400fef38313d82978f9451f7a82df368faa1);
   `scripts/test-work-orders.mjs`; [scope](docs/FACTORY_OPERATIONS.md#reviewed-work-order-exchange).
   No vendor connector is promised until a named pilot validates field meanings.
 - [x] **I04 — Provide a CMMS handoff contract** · P2 · M3 · New · M. Depends: I01, M01.
   Done: a maintenance suggestion can be exported or explicitly submitted to a configured
   destination with asset/event identity and delivery status; duplicate delivery cannot
   create uncontrolled duplicate work orders. Keep review and remote-write permissions explicit.
-  Completed software: [implementation `019be8e0`](https://github.com/Sparkz400/performance_dashboard/commit/019be8e068e06e3abbb0ab14c472ca58c61d508e);
+  Completed software: [implementation `45f1190b`](https://github.com/Sparkz400/industrial-performance-dashboard/commit/45f1190babeb040ba551230349485c689b85e765);
   [verification and separate qualification boundaries](docs/DATA_INTEGRITY.md#local-checkpoint-validation--2026-10-28).
 - [x] **I05 — Support portable configuration bundles** · P1 · M2 · Improve · M. Depends: C04, F07.
   Done: bundle dashboards, mappings, rules and relevant revisions with schema version,
   secret exclusion, conflict preview and rollback; imports cannot overwrite unrelated
   configuration silently. Cross-version import and invalid-file cases have fixtures.
-  Completed: [PR #64](https://github.com/Sparkz400/performance_dashboard/pull/64);
+  Completed: [PR #64](https://github.com/Sparkz400/industrial-performance-dashboard/commit/6bb3400fef38313d82978f9451f7a82df368faa1);
   `scripts/test-configuration-bundles.mjs`; [scope](docs/FACTORY_OPERATIONS.md#reusable-setup).
 - **I06 — Withdrawn:** TIA MCP is a separate product. No integration is planned.
 - [x] **I07 — Qualify the custom-widget runtime** · P3 · M5 · Improve · L. Depends: F07, U06.
   Done: prove actual rendering, iframe isolation, origin-checked messaging, permissions,
   versioning and removal; a malicious test widget cannot access unrelated data or parent
   credentials. Do not call manifest registration alone a working widget SDK.
-  Completed ([PR #76](https://github.com/Sparkz400/performance_dashboard/pull/76)): dashboards render registered widgets in an `allow-scripts` sandbox with an
+  Completed ([PR #76](https://github.com/Sparkz400/industrial-performance-dashboard/commit/53459ff65a35d922f0954e99d98ac61f6a95f4b5)): dashboards render registered widgets in an `allow-scripts` sandbox with an
   opaque origin, hear only their own frame's handshake, send only declared `readSeries` data with the
   viewer's access, pin the manifest version and explain changed, disabled or removed widgets; the CSP
   frames only active widget origins. A hostile widget is blocked from the page, storage, cookies, API
@@ -911,7 +911,7 @@ below retain their unfulfilled acceptance criteria.
   Done: diagrams name acquisition, database, web and optional outbound paths; least-privilege
   identities, TLS termination, firewall assumptions and metrics exposure are verified in
   an isolated deployment. No open internet access to a PLC is required by the design.
-  Completed: [PR #66](https://github.com/Sparkz400/performance_dashboard/pull/66); new installations and restores run the app as a
+  Completed: [PR #66](https://github.com/Sparkz400/industrial-performance-dashboard/commit/d1c1bce7252ccbc8b7ab612110951310ce831460); new installations and restores run the app as a
   non-superuser database owner with a separate bootstrap superuser; `test-operations.mjs`
   verifies the role, refuses `COPY … TO PROGRAM`, and still passes install, restore,
   earlier-image upgrade and rollback. Loopback publishing, internal database network,
@@ -921,7 +921,7 @@ below retain their unfulfilled acceptance criteria.
   Done: cover PostgreSQL, configuration, required spool state, certificates and secret
   recovery with protected storage; restore into an isolated fresh installation and
   reconcile data. Dashboard-only export remains clearly labeled as configuration export.
-  Completed: [PR #57](https://github.com/Sparkz400/performance_dashboard/pull/57);
+  Completed: [PR #57](https://github.com/Sparkz400/industrial-performance-dashboard/commit/ff230f3be18128fe60d1c412b63508a083060314);
   complete stopped-app backups and isolated fresh restores preserve database, encrypted
   identities/key, pending spool, PKI and PDFs; browser recovery, tamper and overwrite
   checks in `scripts/test-operations.mjs`; [operations](docs/OPERATIONS.md). Customer
@@ -930,7 +930,7 @@ below retain their unfulfilled acceptance criteria.
   Done: migrations are tested on a copy of the previous schema/data, compatibility is
   declared, and backup/rollback behavior is documented. Failed startup cannot leave a
   silently half-migrated collector writing incompatible measurements.
-  Completed: [PR #57](https://github.com/Sparkz400/performance_dashboard/pull/57);
+  Completed: [PR #57](https://github.com/Sparkz400/industrial-performance-dashboard/commit/ff230f3be18128fe60d1c412b63508a083060314);
   the earlier-image upgrade preserves data, takes a verified checkpoint, stops on failed
   startup and restores the checkpoint into a fresh instance (`scripts/test-operations.mjs`;
   [acceptance](docs/FACTORY_PILOT_ACCEPTANCE.md#local-validation)).
@@ -948,7 +948,7 @@ below retain their unfulfilled acceptance criteria.
   support download are implemented. Browser export checks pass; failed-job diagnostics
   include durable report generation/delivery attempt and retry state.
   Connection diagnostics show reconnects in the UI (C09).
-  Completed: [PR #67](https://github.com/Sparkz400/performance_dashboard/pull/67) adds admin-only Prometheus gauges for reconnects and losses,
+  Completed: [PR #67](https://github.com/Sparkz400/industrial-performance-dashboard/commit/1b2961679dce2f41023e25b78b254739ebb8d548) adds admin-only Prometheus gauges for reconnects and losses,
   spool backlog and age, per-machine last commit age, database round trip and background
   job states; unknown values are NaN or absent, never zero (`operationalMetrics.test.ts`,
   real-database scrape in `test-access.mjs`). Metrics are listed in [operations](docs/OPERATIONS.md).
@@ -961,13 +961,13 @@ below retain their unfulfilled acceptance criteria.
   without runtime internet access; disabled external email/report destinations fail
   clearly. License notices and dependency inventory accompany the package.
   Progress: hashed offline image packages and fresh offline installation
-  ([PR #62](https://github.com/Sparkz400/performance_dashboard/pull/62)); signed release
-  envelopes with SBOM and license inventory ([PR #64](https://github.com/Sparkz400/performance_dashboard/pull/64)).
-  [PR #71](https://github.com/Sparkz400/performance_dashboard/pull/71): unresolvable mail and webhook destinations fail within their timeouts with a clear
+  ([PR #62](https://github.com/Sparkz400/industrial-performance-dashboard/commit/f0de0b664cdb8f09d6a156092d07c2227c51fab2)); signed release
+  envelopes with SBOM and license inventory ([PR #64](https://github.com/Sparkz400/industrial-performance-dashboard/commit/6bb3400fef38313d82978f9451f7a82df368faa1)).
+  [PR #71](https://github.com/Sparkz400/industrial-performance-dashboard/commit/5e5f5ced639aa57f1915c51308fe2502d02c22d1): unresolvable mail and webhook destinations fail within their timeouts with a clear
   status while the report completes (`test-offline-destinations.mjs`).
-  Completed ([PR #80](https://github.com/Sparkz400/performance_dashboard/pull/80)): `offline-package.mjs upgrade` updates an installation from the next package alone
-  after a verified backup. `test-offline-update.mjs 02d4a60f` passed at commit `718d776f` on owned
-  containers: signed packages from wave 11 and that commit, an internal-only install, changed
+  Completed ([PR #80](https://github.com/Sparkz400/industrial-performance-dashboard/commit/e182c7e43ac93273d37b5f4bd9e8130c9ffbd3bd)): `offline-package.mjs upgrade` updates an installation from the next package alone
+  after a verified backup. `test-offline-update.mjs` passed on owned
+  containers: signed packages from wave 11 and the then-current revision, an internal-only install, changed
   SBOM/license inventory/image archive refused, a failed upgrade rolled back into a fresh project,
   then an upgrade applying two additive migrations with measurements and files preserved.
 - [x] **D08 — Design high availability from measured needs** · P2 · M4 · Research · XL. Depends: D04, H08, E03.
@@ -975,7 +975,7 @@ below retain their unfulfilled acceptance criteria.
   fencing against two active collectors and test failover on a declared topology.
   Defer implementation if the pilot's recovery targets are met by simpler operation.
   Decision 2026-10-29: DEFER until agreed RPO/RTO are missed by the D06 restore drill. The startup collector lock is built (`test-collector-lock.mjs`); fencing stays with this item. [decision](docs/RESEARCH_DECISIONS.md#d08--design-high-availability-from-measured-needs).
-  Completed ([PR #79](https://github.com/Sparkz400/performance_dashboard/pull/79)): database recovery, web redundancy and collector ownership are designed separately with labelled
+  Completed ([PR #79](https://github.com/Sparkz400/industrial-performance-dashboard/commit/3e2c35ec3f02621bf9057a769528543f74ac67d8)): database recovery, web redundancy and collector ownership are designed separately with labelled
   assumptions ([design](docs/HIGH_AVAILABILITY.md)); collector leases fence a superseded collector's samples into
   quarantine, and two collector processes on one database hand over after `kill -9` without duplicates
   (`test-collector-fencing.mjs`). Replication and automatic failover wait for agreed targets, as the Done text allows.
@@ -987,8 +987,8 @@ below retain their unfulfilled acceptance criteria.
   background jobs for at least two sites; changing permissions invalidates stale access.
   UI filtering alone never qualifies the boundary.
   Completed: two-site REST/tRPC/CSV/live-room checks and revocation
-  ([PR #59](https://github.com/Sparkz400/performance_dashboard/pull/59)), the F07 matrix
-  ([PR #66](https://github.com/Sparkz400/performance_dashboard/pull/66)) and [PR #68](https://github.com/Sparkz400/performance_dashboard/pull/68)
+  ([PR #59](https://github.com/Sparkz400/industrial-performance-dashboard/commit/3b2da7a02e3f60810b098bc9c61a800e6b52a6f4)), the F07 matrix
+  ([PR #66](https://github.com/Sparkz400/industrial-performance-dashboard/commit/d1c1bce7252ccbc8b7ab612110951310ce831460)) and [PR #68](https://github.com/Sparkz400/industrial-performance-dashboard/commit/6701f035a67835cbdd91d827b88b17a0699135b6)
   per-site alarm-rule reads on REST and tRPC. Reports are administrator-only; background
   jobs deliver only to administrator-configured destinations
   ([boundary](docs/SECURITY_BOUNDARIES.md#access-matrix-f07)).
@@ -997,7 +997,7 @@ below retain their unfulfilled acceptance criteria.
   pass positive/negative tests; delegated MFA follows the identity provider policy.
   Document a controlled recovery path without an unrestricted hidden admin bypass.
   Decision 2026-10-29: DEFER until customer IT names an IdP or an integration needs non-human API access. [decision](docs/RESEARCH_DECISIONS.md#e02--federated-identity-oidc-and-service-account-scopes).
-  Completed ([PR #78](https://github.com/Sparkz400/performance_dashboard/pull/78); deferral lifted by the owner; openid-client with an owned oidc-provider): PKCE sign-in, group
+  Completed ([PR #78](https://github.com/Sparkz400/industrial-performance-dashboard/commit/cea9c78eb719520eda6865eabce5a1fb93ddc59f); deferral lifted by the owner; openid-client with an owned oidc-provider): PKCE sign-in, group
   mapping without admin, revocation by role change, session age and back-channel logout, audited recovery accounts
   instead of a bypass, and hashed, expiring, machine-scoped read tokens (`test-oidc.mjs`,
   [scope](docs/IDENTITY.md)). MFA follows the provider; a customer provider remains to be qualified.
@@ -1005,7 +1005,7 @@ below retain their unfulfilled acceptance criteria.
   Done: site availability, last successful sync, data coverage and comparable definitions
   are visible; an offline site cannot appear as zero production or current live data.
   Test site-local continuity through a central outage.
-  Completed ([PR #78](https://github.com/Sparkz400/performance_dashboard/pull/78)): Daily operations -> Sites shows each visible site's availability, last contact and confirmed
+  Completed ([PR #78](https://github.com/Sparkz400/industrial-performance-dashboard/commit/cea9c78eb719520eda6865eabce5a1fb93ddc59f)): Daily operations -> Sites shows each visible site's availability, last contact and confirmed
   batch, data end, waiting readings and definition digests marked comparable; a silent site is offline and not
   current, and an edge serves its own data through a central outage and catches up
   (`test-edge-history.mjs`, [scope](docs/MULTI_SITE.md#site-overview-e03)).
@@ -1013,7 +1013,7 @@ below retain their unfulfilled acceptance criteria.
   Done: enrollment, credential rotation/revocation, config revision and staged upgrades
   are attributable; an edge can reject incompatible configuration. Fleet updates have
   a documented stop/rollback path and do not issue machine commands.
-  Completed ([PR #78](https://github.com/Sparkz400/performance_dashboard/pull/78)): enrollment codes, rotation by re-enrollment, revocation, append-only configuration
+  Completed ([PR #78](https://github.com/Sparkz400/industrial-performance-dashboard/commit/cea9c78eb719520eda6865eabce5a1fb93ddc59f)): enrollment codes, rotation by re-enrollment, revocation, append-only configuration
   revisions that the edge applies or rejects (unsupported schema, unknown settings such as a machine command) and
   staged target versions beside the reported version, all audited; upgrades use the operations procedure with its
   stop and rollback path (`test-edge-history.mjs`, [scope](docs/MULTI_SITE.md#lifecycle-e04)).
@@ -1021,7 +1021,7 @@ below retain their unfulfilled acceptance criteria.
   Done: deployment operators can identify stored/exported data and optional external
   flows; export, deletion, retention and access review have explicit scope and audit
   records. Do not claim jurisdictional compliance from settings alone.
-  Completed ([PR #74](https://github.com/Sparkz400/performance_dashboard/pull/74)): [data ownership](docs/DATA_OWNERSHIP.md) lists stored data, secrets,
+  Completed ([PR #74](https://github.com/Sparkz400/industrial-performance-dashboard/commit/c302c5eca2d76c063a9718ca99e0c1132cae9dd6)): [data ownership](docs/DATA_OWNERSHIP.md) lists stored data, secrets,
   exports, outbound flows, deletion and retention rules and audit scope. Exports, retention
   steps (including scheduled runs and report-file pruning), configuration deletions and
   destination changes are now audited; failed sign-ins and grant/account changes keep
@@ -1045,7 +1045,7 @@ below retain their unfulfilled acceptance criteria.
   Done: replay a bounded historical window with signal quality, events, changes and
   annotations in time order; separate source/receive clocks and missing intervals.
   Correlated signals are presented as investigation leads, not proven causes.
-  Completed: [PR #57](https://github.com/Sparkz400/performance_dashboard/pull/57);
+  Completed: [PR #57](https://github.com/Sparkz400/industrial-performance-dashboard/commit/ff230f3be18128fe60d1c412b63508a083060314);
   bounded replay, playback cursor, raw quality/clocks, immutable operator revisions,
   later stop annotations and export in `incidentReplay.test.ts` and
   `scripts/test-incident-replay.mjs`; [contract](docs/INCIDENT_REPLAY.md).
@@ -1054,7 +1054,7 @@ below retain their unfulfilled acceptance criteria.
   backtest against actual completion and disclose unsupported process changes. Forecasts
   are advisory and do not automatically reschedule or control machines.
   Decision 2026-10-29: DEFER until the pilot records about 20 comparable completed runs to backtest. [decision](docs/RESEARCH_DECISIONS.md#x04--prototype-bounded-capacity-and-completion-forecasts).
-  Software implemented ([PR #79](https://github.com/Sparkz400/performance_dashboard/pull/79)): an advisory estimate with a 10th–90th percentile range from comparable verified runs since the
+  Software implemented ([PR #79](https://github.com/Sparkz400/industrial-performance-dashboard/commit/3e2c35ec3f02621bf9057a769528543f74ac67d8)): an advisory estimate with a 10th–90th percentile range from comparable verified runs since the
   latest declared process change, withheld below 10 runs, with a rolling backtest against each run's actual hours and a
   mean-rate benchmark (`test-forecasts-recommendations.mjs`, [scope](docs/DAILY_OPERATIONS.md#completion-forecast)). The
   evidence is synthetic; the backtest on pilot runs remains. Reopened 2026-10-31:
@@ -1064,7 +1064,7 @@ below retain their unfulfilled acceptance criteria.
   human dismissal and link accepted actions to outcomes. Compare usefulness with a
   simple ranked loss list; recommendations use explicit rules and measured evidence.
   Decision 2026-10-29: DEFER until a P06 review shows the ranked loss list is seen but not acted on, and M06 links an action to before/after periods. [decision](docs/RESEARCH_DECISIONS.md#x06--test-improvement-recommendations-with-evidence).
-  Progress ([PR #79](https://github.com/Sparkz400/performance_dashboard/pull/79)): three explicit rules cite revisions or actions and assumptions; acceptance links an action and shows
+  Progress ([PR #79](https://github.com/Sparkz400/industrial-performance-dashboard/commit/3e2c35ec3f02621bf9057a769528543f74ac67d8)): three explicit rules cite revisions or actions and assumptions; acceptance links an action and shows
   its outcome, dismissal needs a reason, and a usefulness log records both lists (`test-forecasts-recommendations.mjs`,
   [scope](docs/DAILY_OPERATIONS.md#recommendations)). Still open: the usefulness comparison with pilot users (P06).
 
@@ -1079,14 +1079,14 @@ below retain their unfulfilled acceptance criteria.
   Done: owned simulator scenarios include run/stop, counts/rejects, job changes, bad quality,
   reset and outage/replay; a scripted walkthrough yields known results. Mark all demo
   screenshots/data synthetic and avoid implying real-machine qualification.
-  Completed: [PR #64](https://github.com/Sparkz400/performance_dashboard/pull/64);
+  Completed: [PR #64](https://github.com/Sparkz400/industrial-performance-dashboard/commit/6bb3400fef38313d82978f9451f7a82df368faa1);
   `node scripts/demo-factory.mjs` produces a hashed synthetic walkthrough with a known
   43.33% reconciled OEE; [scope](docs/FACTORY_OPERATIONS.md#repeatable-demonstration).
 - [x] **P03 — Publish useful community examples and wiki navigation** · P1 · M2 · Improve · S. Depends: P02.
   Done: initialize/verify the GitHub wiki publication path if still needed, keep its source
   in docs/wiki, and provide sanitized mapping/dashboard/report examples with expected
   outputs. Accept contributions without uploading customer data or machine credentials.
-  Completed ([PR #71](https://github.com/Sparkz400/performance_dashboard/pull/71)): the wiki was initialised and the sync published `docs/wiki` (`82a1216`);
+  Completed ([PR #71](https://github.com/Sparkz400/industrial-performance-dashboard/commit/5e5f5ced639aa57f1915c51308fe2502d02c22d1)): the wiki was initialised and the sync published `docs/wiki`;
   [examples](examples/README.md) add a dashboard and a report template beside the gateway and
   profile, each with its expected output, and `test-examples.mjs` rejects credentials and checks
   the outputs. CONTRIBUTING says how to sanitize a contribution.
@@ -1095,8 +1095,8 @@ below retain their unfulfilled acceptance criteria.
   SBOM/dependency notices and checks for that exact revision; package signatures/provenance
   are verified. A release label does not erase open physical/security acceptance limits.
   Progress: signed release envelopes with digests, migrations, SBOM, license inventory
-  and evidence verification ([PR #64](https://github.com/Sparkz400/performance_dashboard/pull/64),
-  [scope](docs/FACTORY_OPERATIONS.md#versioned-offline-release-candidates)). [PR #71](https://github.com/Sparkz400/performance_dashboard/pull/71): generated
+  and evidence verification ([PR #64](https://github.com/Sparkz400/industrial-performance-dashboard/commit/6bb3400fef38313d82978f9451f7a82df368faa1),
+  [scope](docs/FACTORY_OPERATIONS.md#versioned-offline-release-candidates)). [PR #71](https://github.com/Sparkz400/industrial-performance-dashboard/commit/5e5f5ced639aa57f1915c51308fe2502d02c22d1): generated
   release notes (changes since the previous tag, new migrations, open P0/P1 items), the
   compatibility list in the signed package, `release-evidence.mjs` (CI checks of the revision plus
   container/operations runs on the exact image), a key-custody procedure ([releasing](docs/RELEASING.md))
@@ -1106,7 +1106,7 @@ below retain their unfulfilled acceptance criteria.
   Done: label small tasks by subsystem and expected evidence, document connector/widget
   boundaries and add fixtures useful to reviewers. Maintain existing public-repo policies
   instead of adding redundant workflows or unmaintained template files.
-  Completed ([PR #71](https://github.com/Sparkz400/performance_dashboard/pull/71)): CONTRIBUTING maps TODO prefixes and subsystems to code paths and the
+  Completed ([PR #71](https://github.com/Sparkz400/industrial-performance-dashboard/commit/5e5f5ced639aa57f1915c51308fe2502d02c22d1)): CONTRIBUTING maps TODO prefixes and subsystems to code paths and the
   evidence to quote, states the owned-database rule and the sandboxed widget contract, and
   points to sanitized examples; existing issue templates and workflows are reused.
 - [ ] **P06 — Review product usefulness after each pilot milestone** · P1 · M1 · Research · M. Depends: D06, P01.

@@ -68,7 +68,7 @@ one origin. Migrations run before app startup. PostgreSQL, measurement spool,
 certificates and reports use persistent volumes. Never use `down -v` unless you
 intend to delete those data volumes and have verified backups.
 
-The image uses Node 24 on Wolfi and renders PDFs directly, running as user 1000.
+The image uses Node 24 on Alpine and renders PDFs directly, running as user 1000.
 Rebuild with `docker compose build --pull` to refresh base packages. Existing
 database and volume paths are retained. Follow the [reporting migration guide](REPORTING.md)
 for upgrade, rollback, SMTP and report settings. Review the exact-image
@@ -83,12 +83,9 @@ the repository migration.
 Future version tags publish `ghcr.io/sparkz400/industrial-performance-dashboard` for `linux/amd64`
 and `linux/arm64` (for example 64-bit Raspberry Pi OS; no specific board is
 qualified). Each architecture passes the runtime smoke test on a native runner
-before publishing. The historical `0.1.0` image belongs to the predecessor repository
-and predates the current security fixes. Its original provenance can still be checked:
-
-```sh
-gh attestation verify oci://ghcr.io/sparkz400/performance_dashboard:0.1.0 --repo Sparkz400/performance_dashboard
-```
+before publishing. Do not use the historical `0.1.0` image: it belongs to the removed
+predecessor repository, predates the current security fixes, and its provenance can no
+longer be checked.
 
 Provenance identifies the build; it does not replace the signed offline package sites verify with the
 publisher key ([releasing](RELEASING.md)).

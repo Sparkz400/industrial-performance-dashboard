@@ -76,7 +76,7 @@ reads a consistent, bounded snapshot of one machine's signals, alarm transitions
 operator revisions and stop classifications. Source and receive clocks remain
 separate; missing quality/time and truncated history are explicit.
 
-Scheduled PDFs use PDFKit and embedded fonts on Node 24/Wolfi, without a production
+Scheduled PDFs use PDFKit and embedded fonts on Node 24/Alpine, without a production
 browser. Existing database/volume paths remain intact. See the
 [reporting contracts and evidence](https://github.com/Sparkz400/industrial-performance-dashboard/blob/main/docs/REPORTING.md).
 

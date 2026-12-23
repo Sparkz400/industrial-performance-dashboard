@@ -4,7 +4,7 @@ This wave extends the existing daily workflows. It does not qualify a physical
 machine, a production installation or a universal capacity limit. All automated
 acceptance uses owned simulators and isolated databases.
 
-[PR #63](https://github.com/Sparkz400/performance_dashboard/pull/63) tracks the
+[PR #63](https://github.com/Sparkz400/industrial-performance-dashboard/commit/9a4adec5933601fa25b23a4897a06f5b81a70140) tracks the
 implementation and hosted checks. The sustained workload is a separate acceptance
 gate; use its completed receipt rather than the PR's short CI smoke duration.
 
@@ -120,7 +120,7 @@ recorded elapsed time establishes its duration. A running process or successful
 short smoke test does not establish 72-hour reliability. Receipts must identify
 the tested source revision, workload, failures and excluded qualification gates.
 
-The 2026-10-31 diagnostic run based on `20986b77` exposed synchronous measurement
+The 2026-10-31 diagnostic run exposed synchronous measurement
 spool writes blocking HTTP processing, including failed compiled-script responses.
 The spool now runs in a dedicated thread and batches at most 100 writes into each
 FULL transaction. At most 1,000 measurements await durable acceptance; overload
@@ -137,7 +137,7 @@ acceptance are still required separately.
 
 ## Latest sustained attempt — 2026-11-01
 
-The clean source `1c380dc508ab0eacd070ba2d15a741e631fe6f12`, including the
+The clean source, including the
 asynchronous storage fix, ran on Windows with Node 24.22.1 and Chromium
 156.0.8078.4. The workload used three browser sessions, 20 tags sampled each
 second, 300-second cycles and 10-second database interruptions.
@@ -187,7 +187,7 @@ The 72-hour acceptance gate remains open until its completed receipt is reviewed
 
 ### First sustained run and transport follow-up
 
-The first run on `f3a1483a` stopped on 2026-10-28 at 08:00 UTC after roughly
+The first run stopped on 2026-10-28 at 08:00 UTC after roughly
 25 minutes, with a connection reset from Playwright's separate Node HTTP client
 during a trend GET. Four completed cycles had preserved their accepted samples;
 the application log did not record an application failure at the reset time.
@@ -214,7 +214,7 @@ cleanup receipt are retained separately, and its elapsed time is not acceptance.
 A new clean-revision run must complete its own full 72-hour workload. Browser
 transport acceptance still does not qualify physical equipment or deployment.
 
-The clean replacement on `b9bc8338` also failed, after about 43 seconds of
+The clean replacement also failed, after about 43 seconds of
 workload: one browser did not show the operations heading within the existing
 five-second visibility check. The application stayed alive and cleanup completed.
 That attempt lacked a failure-page capture, so its precise cause remains
@@ -225,7 +225,7 @@ passing duration.
 
 ### Database interruption follow-up
 
-Hosted endurance on `2ff19821` recorded an unexpected application exit during a
+Hosted endurance recorded an unexpected application exit during a
 database interruption. Its uploaded evidence did not contain the application
 stack, so the exact cause of that specific exit is not established. Failure
 receipts now include the bounded, credential-redacted application tail.
@@ -271,7 +271,7 @@ The failed attempt contributes no accepted endurance duration.
 
 ### Hourly session renewal follow-up — 2026-10-30
 
-The clean run on `1a5abff7` stopped after 11 successful recovery cycles (0.9622
+The clean run stopped after 11 successful recovery cycles (0.9622
 completed workload hours). At the hourly login refresh, all three browsers correctly
 redirected their still-authenticated `/login` visits to the dashboard. The harness
 then timed out waiting for the absent Username field; there were no page errors.
@@ -285,8 +285,8 @@ to its fresh 72-hour replacement.
 
 ### Browser transport investigation — 2026-10-31
 
-The clean `3385acb0` run failed after 179 cycles and 15.6647 completed workload
-hours. Its replacement on `9e75ca68` failed at 09:28 UTC after 11 cycles and
+The clean run failed after 179 cycles and 15.6647 completed workload
+hours. Its replacement failed at 09:28 UTC after 11 cycles and
 0.9640 completed workload hours. Both captured `ERR_NO_BUFFER_SPACE` for a
 compiled script and a Daily operations visibility timeout. The harness stopped
 the application during failure cleanup; an unexpected application exit was not
@@ -298,7 +298,7 @@ physical memory and modest owned socket counts. The precise transport cause
 remains unresolved. Failed receipts, logs, screenshots, spool and immutable
 sources are preserved privately. No failed duration is reused.
 
-An isolated diagnostic on `cd739ca5` accelerated renewal to every 30 seconds. It
+An isolated diagnostic accelerated renewal to every 30 seconds. It
 passed seven recovery cycles and 21 renewals over 0.095025 workload hours, with
 no `ERR_NO_BUFFER_SPACE` event in its NetLog. Its modified harness is explicitly
 ineligible for qualification; this did not reproduce or explain the long-run
@@ -326,7 +326,7 @@ filter drivers, and compare pool growth against the cycle receipts.
 
 ### Stable network during database outages — 2026-10-31
 
-Main run [41190892557](https://github.com/Sparkz400/performance_dashboard/actions/runs/41190892557)
+Main run 41190892557
 completed two recovery cycles, then Chromium aborted frontend assets with
 `ERR_NETWORK_CHANGED` and all three pages stayed blank. The preceding PR run on
 identical source passed. Restarting the database container also recreated its
@@ -340,7 +340,7 @@ checkpoints, exact-once replay, browser queries and failure assertions are retai
 There is no browser retry or suppressed network failure. Container/host-network
 restart qualification remains separate from this database-process outage test.
 
-The Windows 72-hour attempt at `9e75ca68` also failed, after 11 cycles and
+The Windows 72-hour attempt also failed, after 11 cycles and
 0.9640052777777778 actual workload hours. Its earlier asset/resource failure is
 not proven to have this cause. Existing receipts remain preserved; neither this
 harness correction nor a short CI pass closes the 72-hour gate.

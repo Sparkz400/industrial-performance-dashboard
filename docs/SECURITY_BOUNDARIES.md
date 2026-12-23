@@ -2,13 +2,13 @@
 
 Closes TODO **F07** (access audit), **F08** (shares and embeds), **F09** (release
 security review) and **D01** (OT deployment boundary) for the software, recorded
-2026-10-29 in [PR #66](https://github.com/Sparkz400/performance_dashboard/pull/66). Physical-machine, customer-network and production
+2026-10-29 in [PR #66](https://github.com/Sparkz400/industrial-performance-dashboard/commit/d1c1bce7252ccbc8b7ab612110951310ce831460). Physical-machine, customer-network and production
 publisher-key acceptance remain separate. Re-run the checks below for the exact
 revision and image you deploy; this record does not certify a different build.
 
 ## 20-point security checklist (2026-11-02)
 
-Reviewed and fixed in [PR #120](https://github.com/Sparkz400/performance_dashboard/pull/120). Scope: one company's
+Reviewed and fixed in [PR #120](https://github.com/Sparkz400/industrial-performance-dashboard/commit/1820f7b8475243e0517bba1f296b21377a3fa4cc). Scope: one company's
 installation behind an approved TLS proxy, with a private PostgreSQL database.
 The browser has no direct database access. This is a source review and local
 verification, not an internet penetration test or production qualification.
@@ -49,8 +49,8 @@ verification, not an internet penetration test or production qualification.
   and failed key storage rolls back new destinations. `test-security-database.mjs`
   adds direct database isolation and shared-counter tests.
 - Gitleaks 8.30.1 scanned 181 reachable commits (about 146 MB) with zero matches.
-  Manual inspection nevertheless found historic credentials in `.env`, including
-  revisions `694071b5`, `95bd6408` and `8ccec8ac`. A clean scanner result is not proof
+  Manual inspection nevertheless found historic credentials in
+  `.env`. A clean scanner result is not proof
   that history contains no secrets. Values are omitted from this report and evidence.
 - Local evidence: `.local/security-checklist-20261102/` (ignored by Git). No production
   machines, production databases or existing deployed credentials were changed.
@@ -159,7 +159,7 @@ it sees the selected signals until it expires or is revoked.
 
 ## Release security review (F09)
 
-Historical revision `04383caed80f694c308a889414de8fd66bbf1a74` (2026-10-29 snapshot;
+Historical snapshot (2026-10-29;
 not current-main evidence; see [current dependency review](DEPENDENCY_REVIEW.md)):
 
 | Source                                                                                                                                                  | Result                                                                                                                               |

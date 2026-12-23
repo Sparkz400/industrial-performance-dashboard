@@ -2,8 +2,8 @@
 
 [English](../INTERACTIVE_DEMO.md)
 
-> Übersetzung von [docs/INTERACTIVE_DEMO.md](../INTERACTIVE_DEMO.md) auf Stand
-> `7268692f` (7268692fcff50b2072a7976afb480225fcb71f17). Maßgeblich ist die
+> Übersetzung von [docs/INTERACTIVE_DEMO.md](../INTERACTIVE_DEMO.md).
+> Maßgeblich ist die
 > englische Fassung.
 
 Die Demo betreibt das echte Dashboard mit einer isolierten, dauerhaften lokalen

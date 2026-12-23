@@ -1,7 +1,7 @@
 # Find a contribution
 
 Start with one bounded issue, then follow [Contributing](../CONTRIBUTING.md).
-The initial set below was inspected against `4b13bb7f` on 2026-10-31. Each issue
+The initial set below was inspected on 2026-10-31. Each issue
 contains the current gap/reproduction, source files, parent TODO IDs, completion
 criteria, validation and exclusions. Recheck current `main` before changing code.
 

@@ -8,11 +8,13 @@ never closes an open acceptance item.
 
 ## [Unreleased]
 
+- Links to the removed predecessor repository now point to the matching commits here. Proposals that
+  were never merged keep only their number, because their pages no longer exist.
 - Security and dependency updates (2026-12-24): parse5 8.1.1 and koa 3.3.1 close two
-  advisories, and the image runs the official Node.js 24.24.0 binary because Wolfi does not
-  package that security release yet; the container scan now requires the newest Node.js 24
-  security release. Major updates: helmet 9, framer-motion 15, Storybook 11 and aedes 2
-  (test broker only).
+  advisories, and the image moves from Wolfi to the official Node.js 24.24.0 Alpine image because
+  Wolfi did not package that security release; the container scan and image publishing now
+  require the newest Node.js 24 security release. Major updates: helmet 9, framer-motion 15,
+  Storybook 11 and aedes 2 (test broker only).
 - Plant insights, experimental (2026-11-26): a managed downtime-reason list operators pick
   from (one spelling per reason; recorded labels never change), MTBF/MTTR per machine and
   line from observed states, first-pass yield per inspection check, losses in money from
@@ -68,7 +70,7 @@ never closes an open acceptance item.
 - Correct the dependency-audit status and record the failed November 1 endurance
   attempt; the 72-hour acceptance gate remains open.
 
-## [0.1.0] — 2026-10-31
+## 0.1.0 — 2026-10-31
 
 First tagged pre-release: an **unsigned candidate** for isolated evaluation with
 owned simulators and test equipment. It is not physically qualified, and the
@@ -113,12 +115,12 @@ The generated release notes list every open P0/P1 item and gate at this revision
   and [engineering feedback](docs/ENGINEERING_FEEDBACK.md): 15 independently specified
   cases, a standalone external-results comparator, four isolated CI groups retaining
   all 61 original commands, failure/timing receipts and sustained browser resource
-  diagnostics ([PR #90](https://github.com/Sparkz400/performance_dashboard/pull/90)).
+  diagnostics ([PR #90](https://github.com/Sparkz400/industrial-performance-dashboard/commit/85db3dd1e705814bcc51c99478e9dd73db58801a)).
 - **Community workflows (OSS points 1, 5 and 7):** a [persistent factory demo](docs/INTERACTIVE_DEMO.md),
   [validated profile catalog](profiles/README.md) and [portable shift/OEE evidence](docs/SHIFT_EVIDENCE.md),
   validated by `scripts/test-community-workflows.mjs`, `scripts/test-interactive-demo.mjs`
   and the shift-calculation unit tests.
-- **Endurance:** the full runs on `3385acb0` and `9e75ca68` failed after 179 and 11
+- **Endurance:** two full runs failed after 179 and 11
   cycles with `ERR_NO_BUFFER_SPACE`; the harness now retains a bounded Chromium NetLog
   ([investigation](docs/FACTORY_READINESS.md#browser-transport-investigation--2026-10-31)).
   Database outages restart PostgreSQL inside a constant network namespace.
@@ -134,9 +136,9 @@ qualification items.
 
 - Desktop and phone administration share one navigation model; see the
   [interface guide](DESIGN.md).
-- [PR #81](https://github.com/Sparkz400/performance_dashboard/pull/81) serves the compiled
+- [PR #81](https://github.com/Sparkz400/industrial-performance-dashboard/commit/423d03252a89accf3da4abd339b0b489791bd2de) serves the compiled
   frontend during endurance and passes a four-cycle local recovery smoke. The replacement
-  run on `1a5abff7` failed at hourly session renewal after 11 recovery cycles; the harness
+  run failed at hourly session renewal after 11 recovery cycles; the harness
   now confirms logout before login and exercises renewal in its short smoke.
 - FR02 follow-through removes the 100-correction ceiling with a preserving history
   migration and machine-scoped paging. Manual-state calculation sweeps sorted
@@ -167,7 +169,7 @@ I08, E06 and X02 closed as rejected; the rest stay open with explicit triggers.
   (P02/P04). See [implementation, usage and limits](docs/FACTORY_OPERATIONS.md).
 - **Factory readiness** (FR01–FR03): full-application endurance, supervisor/maintenance
   workflows and fair period comparisons ([scope and acceptance](docs/FACTORY_READINESS.md),
-  [PR #63](https://github.com/Sparkz400/performance_dashboard/pull/63)). FR01's harness and
+  [PR #63](https://github.com/Sparkz400/industrial-performance-dashboard/commit/9a4adec5933601fa25b23a4897a06f5b81a70140)). FR01's harness and
   short-run recovery checks pass; sustained/CI failures keep its 72-hour gate open.
   A reproduced checked-out database-client crash has a focused fix and a
   forced-disconnect regression.
@@ -176,15 +178,15 @@ I08, E06 and X02 closed as rejected; the rest stay open with explicit triggers.
 
 - **Daily factory workflows** (DF01–DF07; priorities 1–4, 6 and 7 of the next-wave
   review): [daily workflow acceptance](docs/DAILY_OPERATIONS_ACCEPTANCE.md) records tests
-  and remaining hardware/operator boundaries; [PR #59](https://github.com/Sparkz400/performance_dashboard/pull/59)
+  and remaining hardware/operator boundaries; [PR #59](https://github.com/Sparkz400/industrial-performance-dashboard/commit/3b2da7a02e3f60810b098bc9c61a800e6b52a6f4)
   supplies integration evidence. TIA MCP integration is excluded.
 - **Factory pilot software** for the nominated Siemens SIMATIC S7-1500 family: secure
   onboarding, installation/recovery, operator and supervisor flows, unattended operation,
   a read-only gateway and incident replay ([factory-pilot acceptance](docs/FACTORY_PILOT_ACCEPTANCE.md),
-  [PR #57](https://github.com/Sparkz400/performance_dashboard/pull/57)). The read-only gateway
+  [PR #57](https://github.com/Sparkz400/industrial-performance-dashboard/commit/ff230f3be18128fe60d1c412b63508a083060314)). The read-only gateway
   passes owned two-unit commissioning, profile reuse, write rejection, bad-quality
   persistence, reconnect and managed identity restart checks ([gateway scope](docs/LEGACY_GATEWAY.md)).
-- **First P0 wave:** F02/F04/F05/H01/H02 in [PR #40](https://github.com/Sparkz400/performance_dashboard/pull/40)
+- **First P0 wave:** F02/F04/F05/H01/H02 in [PR #40](https://github.com/Sparkz400/industrial-performance-dashboard/commit/61e658e3e3a451fc0dda1424acb573cd04f00986)
   ([P0 acceptance](docs/P0_ACCEPTANCE.md)). The production-workflow wave completes
   F03/F06/A01 and the bounded stop-reason, explainable-OEE and reconciled-report slice
   O02/O03/R01 ([evidence](docs/P0_ACCEPTANCE.md#production-workflow-wave)).
@@ -194,8 +196,7 @@ I08, E06 and X02 closed as rejected; the rest stay open with explicit triggers.
   proposal #41 was reviewed and closed; Docker major updates require an explicit F09
   support decision. The Gitleaks action (PR #42) was merged separately.
 
-The backlog itself was created on 2026-10-26 from a code review of
-`6b5556493e7c48687a43cc9d90df3aba0be1374e` and [primary-source research](docs/RESEARCH.md).
+The backlog itself was created on 2026-10-26 from a code review and
+[primary-source research](docs/RESEARCH.md).
 
-[Unreleased]: https://github.com/Sparkz400/performance_dashboard/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/Sparkz400/performance_dashboard/releases/tag/v0.1.0
+[Unreleased]: https://github.com/Sparkz400/industrial-performance-dashboard/commits/main
