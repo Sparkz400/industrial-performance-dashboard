@@ -2,8 +2,8 @@
 
 [English](../SHIFT_EVIDENCE.md)
 
-> Übersetzung von [docs/SHIFT_EVIDENCE.md](../SHIFT_EVIDENCE.md) auf Stand
-> `7268692f` (7268692fcff50b2072a7976afb480225fcb71f17). Maßgeblich ist die
+> Übersetzung von [docs/SHIFT_EVIDENCE.md](../SHIFT_EVIDENCE.md).
+> Maßgeblich ist die
 > englische Fassung. JSON-Feldnamen und Befehle bleiben unübersetzt.
 
 Unter **Produktion** eine Schicht auswählen und **Reproduzierbare Nachweise

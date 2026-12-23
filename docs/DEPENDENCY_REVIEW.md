@@ -83,8 +83,8 @@ suites, the production container and the secure deployment setup.
 
 ## Maintenance review — 2026-11-02
 
-The six November proposals were reviewed together against `1c380dc5` and the
-supported Node 24 runtime. Five are consolidated without changing application
+The six November proposals were reviewed together against the then-current
+main and the supported Node 24 runtime. Five are consolidated without changing application
 APIs. The Node 26 declaration proposal is replaced with Node 24 declarations.
 
 | Proposal | Disposition |
@@ -156,8 +156,8 @@ evidence does not close FR01, physical acceptance or publisher-key custody.
 
 ## Earlier security refresh — 2026-10-31 (superseded)
 
-The earlier zero-advisory receipts below are historical. The fresh audit of
-`3286ab94` reported 20 affected packages from three advisories, not 20 independent
+The earlier zero-advisory receipts below are historical. The fresh audit
+reported 20 affected packages from three advisories, not 20 independent
 vulnerabilities. This wave updates Joi to 18.3.1, overrides the development glob
 to 14.0.3 and modern minimatch copies to 11.0.3. Glob's public APIs, Storybook,
 lint/type checks and builds are exercised. The JSDoc/security lint plugins now
@@ -197,7 +197,7 @@ requires the explicit support decision and validation tracked under F09.
 
 New PR #42 updated the pinned Gitleaks action to v3 (Node 24 action runtime,
 unchanged inputs/outputs). Its single-line change and release notes were reviewed;
-all required checks passed on `4c500941c151198466489bba8794fbc319f147c3` before merge.
+all required checks passed before merge.
 
 | PR                                                                | Disposition                                                                                                                                                                                                                   |
 | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -373,8 +373,8 @@ scanning, with image identity retained as an artifact. Rebuild and rescan each
 release candidate; passing automated checks does not establish physical-machine,
 SMTP-provider, backup/restore or deployment acceptance.
 
-The subsequent [factory-pilot candidate](FACTORY_PILOT_ACCEPTANCE.md), source
-`5178ebd9`, also has zero npm/Trivy findings. Its inventory contains 28 Wolfi and
+The subsequent [factory-pilot candidate](FACTORY_PILOT_ACCEPTANCE.md)
+also has zero npm/Trivy findings. Its inventory contains 28 Wolfi and
 556 Node packages; unused node-cron was removed when durable scheduling replaced
 the in-memory scheduler. The linked acceptance record identifies its own image
 digest, runtime/upgrade tests and remaining physical/provider acceptance gates.

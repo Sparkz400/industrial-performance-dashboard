@@ -49,8 +49,8 @@ verification, not an internet penetration test or production qualification.
   and failed key storage rolls back new destinations. `test-security-database.mjs`
   adds direct database isolation and shared-counter tests.
 - Gitleaks 8.30.1 scanned 181 reachable commits (about 146 MB) with zero matches.
-  Manual inspection nevertheless found historic credentials in `.env`, including
-  revisions `694071b5`, `95bd6408` and `8ccec8ac`. A clean scanner result is not proof
+  Manual inspection nevertheless found historic credentials in
+  `.env`. A clean scanner result is not proof
   that history contains no secrets. Values are omitted from this report and evidence.
 - Local evidence: `.local/security-checklist-20261102/` (ignored by Git). No production
   machines, production databases or existing deployed credentials were changed.
@@ -159,7 +159,7 @@ it sees the selected signals until it expires or is revoked.
 
 ## Release security review (F09)
 
-Historical revision `04383caed80f694c308a889414de8fd66bbf1a74` (2026-10-29 snapshot;
+Historical snapshot (2026-10-29;
 not current-main evidence; see [current dependency review](DEPENDENCY_REVIEW.md)):
 
 | Source                                                                                                                                                  | Result                                                                                                                               |

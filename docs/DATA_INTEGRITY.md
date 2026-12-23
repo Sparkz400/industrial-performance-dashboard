@@ -171,7 +171,7 @@ results and the commit under test are recorded in the pull request.
   were cleaned up. Screenshots were inspected; source evidence tables scroll
   horizontally on narrow screens.
 
-The foundation at `63cb87fdf1a38fb9f424f8cf7a017a019370a614` separately passed all
+The foundation separately passed all
 ten hosted checks and a four-cycle recovery smoke with 312 exactly-once checkpoint
 replays and successful cleanup. That short run is not 72-hour acceptance and does
 not qualify this new feature revision. Exact-head CI and the existing endurance

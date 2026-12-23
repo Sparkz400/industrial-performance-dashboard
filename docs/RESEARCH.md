@@ -1,6 +1,6 @@
 # Capability assessment and product research
 
-Research date: **2026-10-26**. Code baseline: `6b5556493e7c48687a43cc9d90df3aba0be1374e`.
+Research date: **2026-10-26**.
 
 This is the preserved pre-fix assessment. The [P0 acceptance record](P0_ACCEPTANCE.md)
 tracks subsequent trend/SPC/identity fixes and the disabled-edge boundary.

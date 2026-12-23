@@ -120,7 +120,7 @@ The generated release notes list every open P0/P1 item and gate at this revision
   [validated profile catalog](profiles/README.md) and [portable shift/OEE evidence](docs/SHIFT_EVIDENCE.md),
   validated by `scripts/test-community-workflows.mjs`, `scripts/test-interactive-demo.mjs`
   and the shift-calculation unit tests.
-- **Endurance:** the full runs on `3385acb0` and `9e75ca68` failed after 179 and 11
+- **Endurance:** two full runs failed after 179 and 11
   cycles with `ERR_NO_BUFFER_SPACE`; the harness now retains a bounded Chromium NetLog
   ([investigation](docs/FACTORY_READINESS.md#browser-transport-investigation--2026-10-31)).
   Database outages restart PostgreSQL inside a constant network namespace.
@@ -138,7 +138,7 @@ qualification items.
   [interface guide](DESIGN.md).
 - [PR #81](https://github.com/Sparkz400/industrial-performance-dashboard/commit/423d03252a89accf3da4abd339b0b489791bd2de) serves the compiled
   frontend during endurance and passes a four-cycle local recovery smoke. The replacement
-  run on `1a5abff7` failed at hourly session renewal after 11 recovery cycles; the harness
+  run failed at hourly session renewal after 11 recovery cycles; the harness
   now confirms logout before login and exercises renewal in its short smoke.
 - FR02 follow-through removes the 100-correction ceiling with a preserving history
   migration and machine-scoped paging. Manual-state calculation sweeps sorted
@@ -196,7 +196,7 @@ I08, E06 and X02 closed as rejected; the rest stay open with explicit triggers.
   proposal #41 was reviewed and closed; Docker major updates require an explicit F09
   support decision. The Gitleaks action (PR #42) was merged separately.
 
-The backlog itself was created on 2026-10-26 from a code review of
-`6b5556493e7c48687a43cc9d90df3aba0be1374e` and [primary-source research](docs/RESEARCH.md).
+The backlog itself was created on 2026-10-26 from a code review and
+[primary-source research](docs/RESEARCH.md).
 
 [Unreleased]: https://github.com/Sparkz400/industrial-performance-dashboard/commits/main

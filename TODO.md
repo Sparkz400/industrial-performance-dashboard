@@ -1,6 +1,6 @@
 # Performance Dashboard TODO
 
-Created **2026-10-26** from a code review of `6b5556493e7c48687a43cc9d90df3aba0be1374e`
+Created **2026-10-26** from a code review
 and [primary-source research](docs/RESEARCH.md). Read the [roadmap](docs/ROADMAP.md)
 for product direction, milestones and the first execution sequence. Dated progress
 notes and wave summaries are in the [changelog](CHANGELOG.md).
@@ -62,7 +62,7 @@ Physical-machine qualification remains separate.
   A diagnostic run isolated synchronous spool writes blocking the HTTP thread;
   storage now runs in a dedicated thread with bounded durable batches. This fix
   does not establish a 72-hour pass or resolve the separate Windows socket error.
-  The clean `1c380dc5` attempt stopped on 2026-11-01 after 54 cycles and 4.7223
+  The latest clean attempt stopped on 2026-11-01 after 54 cycles and 4.7223
   workload hours with the same transport error; it is no longer running
   ([receipt summary](docs/FACTORY_READINESS.md#latest-sustained-attempt--2026-11-01)).
   The failing call was a loopback connect returning WSAENOBUFS; host kernel pool
@@ -192,7 +192,7 @@ covers the read-only gateway slice.
   persistence checks pass. [Migration evidence and limits](docs/REPORTING.md).
   Maintainers must rescan each release.
   Completed: [PR #66](https://github.com/Sparkz400/industrial-performance-dashboard/commit/d1c1bce7252ccbc8b7ab612110951310ce831460); CodeQL, Trivy (image `sha256:8c03215…`), npm audit,
-  Dependabot and secret scanning report zero open findings for `04383cae`; outbound URL,
+  Dependabot and secret scanning report zero open findings at that revision; outbound URL,
   SVG, body-size, CSRF and secrets boundaries have tests; residual risks have an owner
   and mitigation. [Review record](docs/SECURITY_BOUNDARIES.md#release-security-review-f09).
   The branch's own PR checks must pass before release.
@@ -966,8 +966,8 @@ below retain their unfulfilled acceptance criteria.
   [PR #71](https://github.com/Sparkz400/industrial-performance-dashboard/commit/5e5f5ced639aa57f1915c51308fe2502d02c22d1): unresolvable mail and webhook destinations fail within their timeouts with a clear
   status while the report completes (`test-offline-destinations.mjs`).
   Completed ([PR #80](https://github.com/Sparkz400/industrial-performance-dashboard/commit/e182c7e43ac93273d37b5f4bd9e8130c9ffbd3bd)): `offline-package.mjs upgrade` updates an installation from the next package alone
-  after a verified backup. `test-offline-update.mjs 02d4a60f` passed at commit `718d776f` on owned
-  containers: signed packages from wave 11 and that commit, an internal-only install, changed
+  after a verified backup. `test-offline-update.mjs` passed on owned
+  containers: signed packages from wave 11 and the then-current revision, an internal-only install, changed
   SBOM/license inventory/image archive refused, a failed upgrade rolled back into a fresh project,
   then an upgrade applying two additive migrations with measurements and files preserved.
 - [x] **D08 — Design high availability from measured needs** · P2 · M4 · Research · XL. Depends: D04, H08, E03.
@@ -1086,7 +1086,7 @@ below retain their unfulfilled acceptance criteria.
   Done: initialize/verify the GitHub wiki publication path if still needed, keep its source
   in docs/wiki, and provide sanitized mapping/dashboard/report examples with expected
   outputs. Accept contributions without uploading customer data or machine credentials.
-  Completed ([PR #71](https://github.com/Sparkz400/industrial-performance-dashboard/commit/5e5f5ced639aa57f1915c51308fe2502d02c22d1)): the wiki was initialised and the sync published `docs/wiki` (`82a1216`);
+  Completed ([PR #71](https://github.com/Sparkz400/industrial-performance-dashboard/commit/5e5f5ced639aa57f1915c51308fe2502d02c22d1)): the wiki was initialised and the sync published `docs/wiki`;
   [examples](examples/README.md) add a dashboard and a report template beside the gateway and
   profile, each with its expected output, and `test-examples.mjs` rejects credentials and checks
   the outputs. CONTRIBUTING says how to sanitize a contribution.

@@ -3,7 +3,7 @@
 ## CI latency and retained coverage
 
 The baseline is main run 41196897696
-at `d462e5eb9223cd5673628536cd4e478a75f1da3a`. Its browser/database job took
+of the predecessor repository. Its browser/database job took
 1,538 seconds (25 min 38 s); all four jobs together consumed 2,171 runner seconds.
 [The recorded baseline](../benchmarks/ci-baseline.json) includes job durations and
 all 61 original browser/database commands, arguments and environment overrides.

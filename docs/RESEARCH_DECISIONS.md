@@ -1,6 +1,6 @@
 # Research decisions — 2026-10-29
 
-Baseline: `main` at `9709db99`. These decisions use repository evidence and primary sources only. No server, container, database, PLC or customer was used. Sources were consulted on 2026-10-29. Quotes are limited to one short quote per source.
+These decisions use repository evidence and primary sources only. No server, container, database, PLC or customer was used. Sources were consulted on 2026-10-29. Quotes are limited to one short quote per source.
 
 They follow the ROADMAP's "Decisions that remain conditional" defaults: OPC UA plus qualified gateways, PostgreSQL plus the spool, one company per installation, and descriptive analytics before prediction. They also follow the RESEARCH "Unknowns" table.
 
