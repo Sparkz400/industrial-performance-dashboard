@@ -21,8 +21,8 @@ COPY server/package.json server/package.json
 RUN npm ci --omit=dev --workspace=server --workspace=shared --ignore-scripts
 
 # shortcut: Wolfi has no Node 24.24.0 security release yet; go back to `apk add nodejs-24` once it does, because
-# Trivy cannot see this copied binary. Until then docker-scan.yml checks its version.
-FROM node:24-trixie-slim AS node-runtime
+# Trivy cannot see this copied binary. Until then scripts/check-node-release.sh checks its version before scans pass and images publish.
+FROM node:24.24.0-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6 AS node-runtime
 
 FROM cgr.dev/chainguard/wolfi-base:latest@sha256:24f549a7fcace88e69b9557941168c74645688ecc4acf7fb6d734a6b74e9019d AS production
 ARG SOURCE_REVISION=unversioned
