@@ -2,7 +2,6 @@
   "format": "pd-ci-baseline-v1",
   "sourceRevision": "d462e5eb9223cd5673628536cd4e478a75f1da3a",
   "runId": 41196897696,
-  "runUrl": "https://github.com/Sparkz400/performance_dashboard/actions/runs/41196897696",
   "jobs": [
     {
       "name": "Validate (ubuntu-latest)",

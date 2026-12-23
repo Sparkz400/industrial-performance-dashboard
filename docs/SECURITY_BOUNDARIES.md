@@ -2,13 +2,13 @@
 
 Closes TODO **F07** (access audit), **F08** (shares and embeds), **F09** (release
 security review) and **D01** (OT deployment boundary) for the software, recorded
-2026-10-29 in [PR #66](https://github.com/Sparkz400/performance_dashboard/pull/66). Physical-machine, customer-network and production
+2026-10-29 in [PR #66](https://github.com/Sparkz400/industrial-performance-dashboard/commit/d1c1bce7252ccbc8b7ab612110951310ce831460). Physical-machine, customer-network and production
 publisher-key acceptance remain separate. Re-run the checks below for the exact
 revision and image you deploy; this record does not certify a different build.
 
 ## 20-point security checklist (2026-11-02)
 
-Reviewed and fixed in [PR #120](https://github.com/Sparkz400/performance_dashboard/pull/120). Scope: one company's
+Reviewed and fixed in [PR #120](https://github.com/Sparkz400/industrial-performance-dashboard/commit/1820f7b8475243e0517bba1f296b21377a3fa4cc). Scope: one company's
 installation behind an approved TLS proxy, with a private PostgreSQL database.
 The browser has no direct database access. This is a source review and local
 verification, not an internet penetration test or production qualification.

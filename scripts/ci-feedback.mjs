@@ -102,7 +102,7 @@ if (
       JSON.stringify(
         {
           baseline: {
-            runUrl: baseline.runUrl,
+            runId: baseline.runId,
             sourceRevision: baseline.sourceRevision,
             wallSeconds: baseline.wallSeconds,
             runnerSeconds: baseline.runnerSeconds,

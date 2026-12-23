@@ -1,6 +1,6 @@
 # P0 acceptance evidence
 
-First implementation wave, [PR #40](https://github.com/Sparkz400/performance_dashboard/pull/40), 2026-10-26. This is a bounded software acceptance
+First implementation wave, [PR #40](https://github.com/Sparkz400/industrial-performance-dashboard/commit/61e658e3e3a451fc0dda1424acb573cd04f00986), 2026-10-26. This is a bounded software acceptance
 record, not physical-machine or production qualification. The remaining work is
 tracked in [TODO](../TODO.md); the original inspection remains in [research](RESEARCH.md).
 

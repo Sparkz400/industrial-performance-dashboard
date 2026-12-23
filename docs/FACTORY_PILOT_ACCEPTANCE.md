@@ -1,6 +1,6 @@
 # Factory-pilot software acceptance — 2026-10-26
 
-[PR #57](https://github.com/Sparkz400/performance_dashboard/pull/57) records the
+[PR #57](https://github.com/Sparkz400/industrial-performance-dashboard/commit/ff230f3be18128fe60d1c412b63508a083060314) records the
 integration and exact-revision hosted checks for this wave.
 
 The nominated pilot family is **Siemens SIMATIC S7-1500**. All evidence below uses

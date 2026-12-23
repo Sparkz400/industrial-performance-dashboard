@@ -2,7 +2,7 @@
 
 ## CI latency and retained coverage
 
-The baseline is [main run 41196897696](https://github.com/Sparkz400/performance_dashboard/actions/runs/41196897696)
+The baseline is main run 41196897696
 at `d462e5eb9223cd5673628536cd4e478a75f1da3a`. Its browser/database job took
 1,538 seconds (25 min 38 s); all four jobs together consumed 2,171 runner seconds.
 [The recorded baseline](../benchmarks/ci-baseline.json) includes job durations and
@@ -46,7 +46,7 @@ these destructive test fixtures against an existing installation.
 After a successful CI run, download its job metadata and compare observations:
 
 ```sh
-gh api repos/Sparkz400/performance_dashboard/actions/runs/RUN_ID/jobs?per_page=100 > jobs.json
+gh api repos/Sparkz400/industrial-performance-dashboard/actions/runs/RUN_ID/jobs?per_page=100 > jobs.json
 node scripts/ci-feedback.mjs jobs.json
 ```
 

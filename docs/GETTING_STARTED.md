@@ -83,12 +83,9 @@ the repository migration.
 Future version tags publish `ghcr.io/sparkz400/industrial-performance-dashboard` for `linux/amd64`
 and `linux/arm64` (for example 64-bit Raspberry Pi OS; no specific board is
 qualified). Each architecture passes the runtime smoke test on a native runner
-before publishing. The historical `0.1.0` image belongs to the predecessor repository
-and predates the current security fixes. Its original provenance can still be checked:
-
-```sh
-gh attestation verify oci://ghcr.io/sparkz400/performance_dashboard:0.1.0 --repo Sparkz400/performance_dashboard
-```
+before publishing. Do not use the historical `0.1.0` image: it belongs to the removed
+predecessor repository, predates the current security fixes, and its provenance can no
+longer be checked.
 
 Provenance identifies the build; it does not replace the signed offline package sites verify with the
 publisher key ([releasing](RELEASING.md)).

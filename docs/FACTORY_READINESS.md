@@ -4,7 +4,7 @@ This wave extends the existing daily workflows. It does not qualify a physical
 machine, a production installation or a universal capacity limit. All automated
 acceptance uses owned simulators and isolated databases.
 
-[PR #63](https://github.com/Sparkz400/performance_dashboard/pull/63) tracks the
+[PR #63](https://github.com/Sparkz400/industrial-performance-dashboard/commit/9a4adec5933601fa25b23a4897a06f5b81a70140) tracks the
 implementation and hosted checks. The sustained workload is a separate acceptance
 gate; use its completed receipt rather than the PR's short CI smoke duration.
 
@@ -326,7 +326,7 @@ filter drivers, and compare pool growth against the cycle receipts.
 
 ### Stable network during database outages — 2026-10-31
 
-Main run [41190892557](https://github.com/Sparkz400/performance_dashboard/actions/runs/41190892557)
+Main run 41190892557
 completed two recovery cycles, then Chromium aborted frontend assets with
 `ERR_NETWORK_CHANGED` and all three pages stayed blank. The preceding PR run on
 identical source passed. Restarting the database container also recreated its
