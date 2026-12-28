@@ -28,7 +28,7 @@
     "dompurify": "^3.3.3",
     "file-saver": "^2.0.5",
     "framer-motion": "^15.0.2",
-    "html-to-image": "^1.11.13",
+    "html-to-image": "^2.3.5",
     "notistack": "^3.0.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
