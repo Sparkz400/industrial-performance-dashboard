@@ -58,7 +58,7 @@
     "node-opcua": "^2.196.0",
     "node-opcua-certificate-manager": "^2.164.2",
     "node-opcua-crypto": "^6.2.3",
-    "nodemailer": "^10.6.7",
+    "nodemailer": "^11.1.0",
     "openid-client": "6.9.1",
     "pdfkit": "^0.21.0",
     "pg": "^8.23.1",
